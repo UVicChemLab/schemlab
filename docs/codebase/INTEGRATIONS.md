@@ -18,7 +18,7 @@
 
 | Store | Role | Access layer | Key risk | Evidence |
 |-------|------|--------------|----------|----------|
-| PostgreSQL (docker container locally; external URL in deployed envs) | System of record | Drizzle ORM over postgres.js, single cached connection | Connection string in `.env`; no connection-pool tuning; no migrations beyond initial schema (`drizzle/0000_flat_lady_vermin`) | `src/server/db/index.ts`, `drizzle/meta/_journal.json` |
+| PostgreSQL (docker container locally; Neon in deployed envs) | System of record | Drizzle ORM over postgres.js, single cached connection (pool sized for serverless, `prepare: false` for the Neon transaction-mode pooler) | Connection string in `mise.local.toml` / Vercel env — use Neon's pooled connection string; no migrations beyond initial schema (`drizzle/0000_flat_lady_vermin`) | `src/server/db/index.ts`, `drizzle/meta/_journal.json` |
 
 Schema notes (verifiable from `src/server/db/schema.ts`): Auth.js tables (`user`,
 `account`, `verificationToken`, `authenticator`) plus domain tables (`organization`,
@@ -29,10 +29,11 @@ call helper; questions store their answer inline as SMILES `varchar(1024)`.
 
 ### 3) Secrets and Credentials Handling
 
-- Credential sources: `.env` (gitignored; loaded natively by Next.js and Bun),
-  validated at import time by `src/env.js` (`@t3-oss/env-nextjs` + Zod 4);
-  `mise.local.toml` (gitignored) holds personal/tool secrets (e.g. `NVIDIA_API_KEY`
-  for local agent tooling, not used by the app)
+- Credential sources: `mise.local.toml` (gitignored — the single local secrets file,
+  auto-loaded by mise and injected into every `mise run` task; template:
+  `mise.local.toml.example`), validated at import time by `src/env.js`
+  (`@t3-oss/env-nextjs` + Zod 4). Deployed environments (Vercel) set the same
+  variables in the dashboard; `package.json` `engines.node` pins Node 26 there.
 - Hardcoding checks: none remaining — the email link domain is `env.APP_URL` and the
   Indigo endpoint is `env.NEXT_PUBLIC_INDIGO_URL` (both optional with production
   defaults, configured in `src/env.js`)
@@ -61,7 +62,7 @@ call helper; questions store their answer inline as SMILES `varchar(1024)`.
 
 - `src/server/db/index.ts` (DB client), `src/server/db/schema.ts` (schema + enums)
 - `src/lib/mail.ts` (Resend usage, hardcoded domain)
-- `src/server/auth/config.ts` (OAuth providers), `.env.example` + `src/env.js` (secrets contract)
+- `src/server/auth/config.ts` (OAuth providers), `mise.local.toml.example` + `src/env.js` (secrets contract)
 - `src/server/uploadthing/core.ts` + `src/components/UploadDropzone.tsx` (uploads)
 - `src/components/sketcher/editor.tsx` (Indigo endpoint)
 - `docs/codebase/.codebase-scan.txt` (CI/CD: none; monitoring configs: none)

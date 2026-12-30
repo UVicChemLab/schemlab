@@ -5,10 +5,10 @@ node = "26" # active LTS — matches .nvmrc
 "github:Bhan1709/agent-launcher" = "0.4.0"
 
 [tasks.setup]
-description = "Install dependencies and prepare local env"
+description = "Install dependencies and prepare local secrets file"
 run = """
 mise install
-cp -n .env.example .env || true
+cp -n mise.local.toml.example mise.local.toml || true
 bun install
 """
 

@@ -44,7 +44,8 @@ question banks behind them.
 ### Setup
 
 ```bash
-# Install the pinned runtimes (bun 1.5, node 26) and dependencies
+# Install the pinned runtimes (bun 1.5, node 26) and dependencies;
+# also creates mise.local.toml from the template on first run
 mise run setup
 
 # Start the local Postgres database (Docker container)
@@ -54,8 +55,10 @@ mise run db-up
 mise run db-push
 ```
 
-Then fill in `.env` (created from `.env.example` by `mise run setup`) with your
-real credentials — see the environment variables table below.
+Then fill in `mise.local.toml` (created from `mise.local.toml.example` by
+`mise run setup`) with your real credentials — see the environment variables
+table below. **This is the single local secrets file** (gitignored). Run
+commands through mise tasks so the variables are always present.
 
 ### Development
 
@@ -73,7 +76,7 @@ Run `mise tasks` to see all available tasks (database, build, etc.).
 
 ### Environment variables
 
-Copy `.env.example` to `.env` and fill in:
+Copy `mise.local.toml.example` to `mise.local.toml` and fill in:
 
 | Variable | Purpose |
 | --- | --- |

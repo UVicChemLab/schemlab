@@ -56,7 +56,7 @@ import from them (see CONCERNS.md).
 ### 4) Key Commands
 
 ```bash
-mise run setup        # install pinned runtimes + bun install (+ .env from example)
+mise run setup        # install pinned runtimes + bun install (+ mise.local.toml from example)
 mise run dev          # next dev (Turbopack) — http://localhost:3000
 mise run build        # next build
 mise run start        # next start
@@ -71,9 +71,11 @@ mise run db-generate  # drizzle-kit generate (needs interactive TTY with kit 0.3
 
 ### 5) Environment and Config
 
-- Config sources: `.env` (gitignored, loaded natively by Next.js and Bun), `.env.example`
-  (committed template), `mise.toml` (tool pins + tasks), `mise.local.toml` (gitignored
-  personal/tool secrets, e.g. NVIDIA API key)
+- Config sources: `mise.local.toml` (gitignored — **the single local secrets file**,
+  auto-loaded by mise from its `[env]` section; template: `mise.local.toml.example`),
+  `mise.toml` (tool pins + tasks). All commands run through mise tasks so the
+  variables reach Next.js, Bun, drizzle-kit and Playwright. (Legacy `.env` support
+  still exists in Next.js/Bun if a file is present, but no `.env` is used.)
 - Required env vars (validated at import time by `src/env.js` via `@t3-oss/env-nextjs`):
   `DATABASE_URL`, `NODE_ENV`, `UPLOADTHING_TOKEN`, `AUTH_SECRET`, `AUTH_RESEND_KEY`,
   `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`
