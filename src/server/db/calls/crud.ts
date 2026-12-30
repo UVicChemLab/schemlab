@@ -57,6 +57,7 @@ export const getAllQuestionsForUser = async (userId: string) => {
       levelid: questions.levelid,
       setid: questions.setid,
       typeid: questions.typeid,
+      organizationId: questions.organizationId,
     })
     .from(questions)
     .where(eq(questions.createdBy, userId))) as Question[];
@@ -81,6 +82,8 @@ export const createQuestion = async (
   time?: QuestionTime,
 ) => {
   try {
+    // Denormalize the owning organization from the set for permission checks
+    const targetSet = await getSetById(setid);
     const res = await db
       .insert(questions)
       .values({
@@ -91,6 +94,7 @@ export const createQuestion = async (
         levelid,
         setid,
         typeid,
+        organizationId: targetSet?.organizationId,
         createdBy: userId,
         time,
       })
@@ -152,9 +156,21 @@ export const updateQuestion = async (
   time?: QuestionTime,
 ) => {
   try {
+    // Keep the denormalized organizationId in sync when the question moves sets
+    const targetSet = await getSetById(setid);
     const res = await db
       .update(questions)
-      .set({ number, question, desc, answer, levelid, setid, typeid, time })
+      .set({
+        number,
+        question,
+        desc,
+        answer,
+        levelid,
+        setid,
+        typeid,
+        organizationId: targetSet?.organizationId,
+        time,
+      })
       .where(eq(questions.id, id))
       .returning();
 

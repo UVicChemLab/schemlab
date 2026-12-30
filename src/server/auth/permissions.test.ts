@@ -18,8 +18,9 @@ function makeUser(
   };
 }
 
-const orgMember = (org: string, role: Role) => ({
-  organizationUniqueName: org,
+const orgMember = (organizationId: number, role: Role) => ({
+  organizationId,
+  organizationUniqueName: `org-${organizationId}`,
   roleName: role,
 });
 
@@ -39,6 +40,7 @@ const questionRow = (id: number, createdBy: string): Question => ({
   levelid: 1,
   typeid: 1,
   setid: 1,
+  organizationId: 1,
   createdBy,
   time: { hours: 0, minutes: 1, seconds: 0 },
 });
@@ -54,7 +56,7 @@ const setRow = (id: number, createdBy: string): Set => ({
 
 describe("hasPermission", () => {
   it("grants admin every action on every resource", () => {
-    const admin = makeUser("admin-1", [orgMember("ChemPuzz", Role.ADMIN)]);
+    const admin = makeUser("admin-1", [orgMember(1, Role.ADMIN)]);
     for (const resource of [
       "organizations",
       "sets",
@@ -70,24 +72,40 @@ describe("hasPermission", () => {
     }
   });
 
-  it("allows org admins to update and delete their own sets but not others'", () => {
-    const orgAdmin = makeUser("creator", [
-      orgMember("ChemPuzz", Role.ORGADMIN),
-    ]);
-    const ownSet = setRow(1, "creator");
-    const otherSet = setRow(2, "someone-else");
+  it("allows org admins to manage any content within their own organization", () => {
+    const orgAdmin = makeUser("org-admin-1", [orgMember(1, Role.ORGADMIN)]);
+    const ownOrgSet = setRow(2, "someone-else"); // org 1, created by someone else
+    const otherOrgSet = setRow(3, "someone-else");
+    (otherOrgSet).organizationId = 2;
 
-    expect(hasPermission(orgAdmin, "sets", "update", ownSet)).toBe(true);
-    expect(hasPermission(orgAdmin, "sets", "delete", ownSet)).toBe(true);
-    expect(hasPermission(orgAdmin, "sets", "update", otherSet)).toBe(false);
-    expect(hasPermission(orgAdmin, "sets", "delete", otherSet)).toBe(false);
+    expect(hasPermission(orgAdmin, "sets", "update", ownOrgSet)).toBe(true);
+    expect(hasPermission(orgAdmin, "sets", "delete", ownOrgSet)).toBe(true);
+    expect(hasPermission(orgAdmin, "sets", "update", otherOrgSet)).toBe(false);
+    expect(hasPermission(orgAdmin, "sets", "delete", otherOrgSet)).toBe(false);
+
+    const ownOrgQuestion = questionRow(2, "someone-else"); // org 1
+    expect(
+      hasPermission(orgAdmin, "questions", "delete", ownOrgQuestion),
+    ).toBe(true);
+    expect(
+      hasPermission(orgAdmin, "questions", "update", ownOrgQuestion),
+    ).toBe(true);
   });
 
-  it("restricts question update/delete to the creator for non-admin roles", () => {
-    const instructor = makeUser("creator", [
-      orgMember("ChemPuzz", Role.INSTRUCTOR),
-    ]);
-    const student = makeUser("student-1", [orgMember("ChemPuzz", Role.STUDENT)]);
+  it("allows org admins to update their organization profile but not delete it", () => {
+    const org = orgRow(1, "the-creator");
+    const orgAdmin = makeUser("org-admin-1", [orgMember(1, Role.ORGADMIN)]);
+
+    expect(hasPermission(orgAdmin, "organizations", "update", org)).toBe(true);
+    expect(hasPermission(orgAdmin, "organizations", "delete", org)).toBe(false);
+
+    const creator = makeUser("the-creator", [orgMember(1, Role.ORGADMIN)]);
+    expect(hasPermission(creator, "organizations", "delete", org)).toBe(true);
+  });
+
+  it("restricts question update/delete to the creator for instructor and student", () => {
+    const instructor = makeUser("creator", [orgMember(1, Role.INSTRUCTOR)]);
+    const student = makeUser("student-1", [orgMember(1, Role.STUDENT)]);
     const ownQuestion = questionRow(1, "creator");
     const othersQuestion = questionRow(2, "someone-else");
 
@@ -110,12 +128,8 @@ describe("hasPermission", () => {
 
   it("restricts organization view to members for non-admin roles", () => {
     const org = orgRow(1, "creator");
-    const member = makeUser("creator", [
-      orgMember("org-1", Role.STUDENT),
-    ]);
-    const outsider = makeUser("outsider", [
-      orgMember("other-org", Role.STUDENT),
-    ]);
+    const member = makeUser("creator", [orgMember(1, Role.STUDENT)]);
+    const outsider = makeUser("outsider", [orgMember(2, Role.STUDENT)]);
 
     expect(hasPermission(member, "organizations", "view", org)).toBe(true);
     expect(hasPermission(outsider, "organizations", "view", org)).toBe(false);
@@ -127,23 +141,21 @@ describe("hasPermission", () => {
       Role.INSTRUCTOR,
       Role.STUDENT,
     ] as const) {
-      const user = makeUser("u1", [orgMember("ChemPuzz", role)]);
+      const user = makeUser("u1", [orgMember(1, role)]);
       expect(hasPermission(user, "organizations", "join")).toBe(true);
     }
   });
 
   it("denies actions missing from the role definition", () => {
     // students cannot delete organizations
-    const student = makeUser("u1", [orgMember("ChemPuzz", Role.STUDENT)]);
+    const student = makeUser("u1", [orgMember(1, Role.STUDENT)]);
     expect(hasPermission(student, "organizations", "delete", orgRow(1, "u1"))).toBe(
       false,
     );
   });
 
   it("returns false for predicate permissions without data", () => {
-    const orgAdmin = makeUser("creator", [
-      orgMember("ChemPuzz", Role.ORGADMIN),
-    ]);
+    const orgAdmin = makeUser("creator", [orgMember(1, Role.ORGADMIN)]);
     expect(hasPermission(orgAdmin, "sets", "update")).toBe(false);
   });
 });

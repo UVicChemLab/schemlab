@@ -321,6 +321,7 @@ export const deleteOrganization = async (id: number) => {
 export const getUserOrganizationRoles = async (userId: string) => {
   return await db
     .select({
+      organizationId: organizations.id,
       organizationUniqueName: organizations.uniqueName,
       roleName: roles.name,
     })

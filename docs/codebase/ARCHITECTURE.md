@@ -62,7 +62,7 @@ Browser → src/proxy.ts (auth guard: public/auth/api route classification)
 | Pattern | Where found | Why it exists |
 |---------|-------------|---------------|
 | Result-object returns (`{success, message, entity?}`) | All CRUD helpers in `crud.ts`, `auth.ts`, actions | Server actions can't throw to client cleanly; UI reads `res.success` for toasts |
-| Permission matrix (`ROLES` + `hasPermission(user, resource, action, data?)`) | `src/server/auth/permissions.ts`, typed by `RolesWithPermissions` in `lib/types.ts` | Role-based UI gating per organization; supports boolean or predicate permissions |
+| Permission matrix (`ROLES` + `hasPermission(user, resource, action, data?)`) | `src/server/auth/permissions.ts`, typed by `RolesWithPermissions` in `lib/types.ts`; `isOrgAdminOf(user, organizationId)` for org-scoped management | Role-based UI gating per organization; supports boolean or predicate permissions |
 | Module-scoped legendapp observables + `observer`/`Memo` | `profile-provider.tsx` (session-backed profile$), `Manage*` components, `PracticeCard` | Fine-grained reactivity without a state library's boilerplate |
 | Optimistic list updates via `useObservable` arrays | `ManageSet`/`ManageType`/etc. (`userSets$[idx]?.delete()`) | Instant UI after action result |
 | `dynamic(() => import(...), { ssr: false })` for Ketcher | `PracticeCard.tsx`, `QuestionCard.tsx` | Editor is browser-only and heavy |
@@ -75,8 +75,11 @@ Browser → src/proxy.ts (auth guard: public/auth/api route classification)
 - **Server actions are the only authorization boundary and are covered by unit tests** —
   every mutating action checks `getCurrentUser()` + `hasPermission()`; db call modules
   are plain server modules (not `"use server"` endpoints). Matrix semantics: admins are
-  unrestricted; all other roles may update/delete questions, sets, types and levels
-  **only when they created them**
+  unrestricted; instructor/student may update/delete questions, sets, types and levels
+  **only when they created them**; **orgAdmins manage any content within organizations
+  they administer** — rows carry `organizationId` (questions denormalize it from their
+  set), and `OrgRole` in the JWT carries `organizationId` so `isOrgAdminOf()` works
+  client- and server-side
 - **Solution-reveal action is callable directly** — `getQuestionSolutionAction` returns
   the SMILES to anyone who calls it; attempts are client-tracked. Accepted trade-off
   for a practice tool with eventual reveal (team decision)

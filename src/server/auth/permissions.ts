@@ -2,7 +2,25 @@ import {
   type RolesWithPermissions,
   type ExtendedUser,
   type Permissions,
+  Role,
 } from "~/lib/types";
+
+/**
+ * True when the user holds the orgAdmin role in the organization that owns a
+ * row. `organizationId` may be null (legacy rows / sign-up placeholder) —
+ * org-scoped management never applies to those.
+ */
+export function isOrgAdminOf(
+  user: ExtendedUser,
+  organizationId: number | null | undefined,
+): boolean {
+  if (organizationId == null) return false;
+  return user.orgRoles.some(
+    (orgRole) =>
+      orgRole.roleName === Role.ORGADMIN &&
+      orgRole.organizationId === organizationId,
+  );
+}
 
 const ROLES = {
   admin: {
@@ -45,33 +63,46 @@ const ROLES = {
           (orgRole) => orgRole.organizationUniqueName === org.uniqueName,
         ),
       create: true,
-      update: (user, org) => user.id === org.createdBy,
+      // orgAdmins manage the profile of any organization they administer
+      update: (user, org) =>
+        user.id === org.createdBy || isOrgAdminOf(user, org.id),
+      // deleting an entire organization stays creator-only (cascades everything)
       delete: (user, org) => user.id === org.createdBy,
       join: true,
     },
     sets: {
       view: true,
       create: true,
-      update: (user, set) => user.id === set.createdBy,
-      delete: (user, set) => user.id === set.createdBy,
+      update: (user, set) =>
+        user.id === set.createdBy || isOrgAdminOf(user, set.organizationId),
+      delete: (user, set) =>
+        user.id === set.createdBy || isOrgAdminOf(user, set.organizationId),
     },
     types: {
       view: true,
       create: true,
-      update: (user, type) => user.id === type.createdBy,
-      delete: (user, type) => user.id === type.createdBy,
+      update: (user, type) =>
+        user.id === type.createdBy || isOrgAdminOf(user, type.organizationId),
+      delete: (user, type) =>
+        user.id === type.createdBy || isOrgAdminOf(user, type.organizationId),
     },
     levels: {
       view: true,
       create: true,
-      update: (user, level) => user.id === level.createdBy,
-      delete: (user, level) => user.id === level.createdBy,
+      update: (user, level) =>
+        user.id === level.createdBy || isOrgAdminOf(user, level.organizationId),
+      delete: (user, level) =>
+        user.id === level.createdBy || isOrgAdminOf(user, level.organizationId),
     },
     questions: {
       view: true,
       create: true,
-      update: (user, question) => user.id === question.createdBy,
-      delete: (user, question) => user.id === question.createdBy,
+      update: (user, question) =>
+        user.id === question.createdBy ||
+        isOrgAdminOf(user, question.organizationId),
+      delete: (user, question) =>
+        user.id === question.createdBy ||
+        isOrgAdminOf(user, question.organizationId),
     },
   },
   instructor: {

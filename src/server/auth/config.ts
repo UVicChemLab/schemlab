@@ -131,6 +131,29 @@ export const authConfig = {
           }
         }
       }
+
+      // Shape upgrade: JWTs issued before OrgRole carried organizationId lack
+      // the field entirely (the sign-up placeholder intentionally uses null).
+      // Re-fetch from the DB so org-scoped permission checks work for existing
+      // sessions without requiring a re-login.
+      const staleOrgRoles =
+        Array.isArray(token.orgRoles) &&
+        token.orgRoles.some((orgRole) => !("organizationId" in orgRole));
+      if (token.id && staleOrgRoles) {
+        const orgRoles = await getUserOrganizationRoles(token.id);
+        if (orgRoles.length > 0) {
+          token.orgRoles = orgRoles;
+          if (token.currentOrgRole) {
+            const current = orgRoles.find(
+              (orgRole) =>
+                orgRole.organizationUniqueName ===
+                token.currentOrgRole?.organizationUniqueName,
+            );
+            if (current) token.currentOrgRole = current;
+          }
+        }
+      }
+
       return token;
     },
   },

@@ -73,6 +73,7 @@ const OrganizationDialog = ({
             if (res.organization) {
               userOrganizations$.push(res.organization);
               user$.orgRoles.push({
+                organizationId: res.organization.id ?? null,
                 organizationUniqueName: res.organization.uniqueName,
                 roleName: Role.ORGADMIN,
               });
@@ -91,6 +92,7 @@ const OrganizationDialog = ({
                   res.organization.uniqueName,
               );
               user$.orgRoles[orgRoleIdx]?.set({
+                organizationId: res.organization.id ?? null,
                 organizationUniqueName: res.organization.uniqueName,
                 roleName: Role.ORGADMIN,
               });

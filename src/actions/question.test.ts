@@ -38,9 +38,10 @@ import { getCurrentUser } from "~/actions/profile";
 
 const mockGetCurrentUser = vi.mocked(getCurrentUser);
 
-function makeUser(id: string, role: Role): ExtendedUser {
+function makeUser(id: string, role: Role, organizationId = 1): ExtendedUser {
   const orgRole = {
-    organizationUniqueName: "ChemPuzz",
+    organizationId,
+    organizationUniqueName: `org-${organizationId}`,
     roleName: role,
   };
   return {
@@ -62,6 +63,7 @@ const ownQuestion = {
   levelid: 1,
   typeid: 1,
   setid: 1,
+  organizationId: 1,
   createdBy: "creator-1",
   time: { hours: 0, minutes: 1, seconds: 0 },
 };
@@ -195,6 +197,34 @@ describe("deleteQuestionAction", () => {
 
     expect(result).toEqual({ success: true, message: "ok" });
     expect(deleteQuestionMock).toHaveBeenCalledWith(4);
+  });
+
+  it("allows an orgAdmin of the owning organization to delete someone else's question", async () => {
+    mockGetCurrentUser.mockResolvedValue(
+      makeUser("org-admin-1", Role.ORGADMIN, 1),
+    );
+    getQuestionByIdMock.mockResolvedValue(ownQuestion); // organizationId 1, created by creator-1
+    deleteQuestionMock.mockResolvedValue({ success: true, message: "ok" });
+
+    const result = await deleteQuestionAction(4);
+
+    expect(result).toEqual({ success: true, message: "ok" });
+    expect(deleteQuestionMock).toHaveBeenCalledWith(4);
+  });
+
+  it("denies an orgAdmin from another organization", async () => {
+    mockGetCurrentUser.mockResolvedValue(
+      makeUser("org-admin-2", Role.ORGADMIN, 2),
+    );
+    getQuestionByIdMock.mockResolvedValue(ownQuestion); // organizationId 1
+
+    const result = await deleteQuestionAction(4);
+
+    expect(result).toEqual({
+      success: false,
+      message: "You don't have permission to delete this question",
+    });
+    expect(deleteQuestionMock).not.toHaveBeenCalled();
   });
 });
 

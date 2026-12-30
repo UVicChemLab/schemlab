@@ -43,11 +43,14 @@ export type ExtendedUser = {
 } & DefaultSession["user"];
 
 export type OrgRole = {
+  /** Owning organization row id; null for the sign-up placeholder role */
+  organizationId: number | null;
   organizationUniqueName: string;
   roleName: Role;
 };
 
 export const defaultOrgRole = {
+  organizationId: null,
   organizationUniqueName: appName,
   roleName: Role.STUDENT,
 } as OrgRole;
