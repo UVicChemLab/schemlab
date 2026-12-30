@@ -13,19 +13,23 @@ const ProtectedHomeLayout = async ({
   if (user) {
     const userOrgs = await getAllUserOrganizations(user.id);
     return (
-      <div className="">
+      <div className="flex min-h-svh flex-col">
         <ProfileProvider initialValue={user}>
           <ProtectedNavBar userOrgs={userOrgs} />
-          {children}
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-8 sm:px-6">
+            {children}
+          </main>
         </ProfileProvider>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen items-center justify-center">
+    <div className="flex h-screen flex-col">
       <NavBar />
-      {children}
+      <main className="flex flex-1 items-center justify-center">
+        {children}
+      </main>
     </div>
   );
 };

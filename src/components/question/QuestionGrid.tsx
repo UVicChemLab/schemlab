@@ -1,41 +1,40 @@
 "use client";
 
-import React from "react";
 import { type Question } from "~/server/db/schema";
-import ManageContainer from "../ui/manage-container";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
-import { Separator } from "~/components/ui/separator";
 import Link from "next/link";
 
 const QuestionGrid = ({ questions }: { questions: Question[] }) => {
+  if (questions.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed p-12 text-center">
+        <h3 className="font-semibold">No questions yet</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Questions created by your organization will appear here.
+        </p>
+        <Link
+          href="/app/manage"
+          className="text-primary mt-3 inline-block text-sm font-medium hover:underline"
+        >
+          Create your first question →
+        </Link>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex w-full flex-col items-center justify-center py-10">
-      <h2 className="mb-8 text-center text-2xl font-semibold">
+    <div>
+      <h2 className="mb-4 text-sm font-medium uppercase tracking-wide text-muted-foreground">
         Practice Questions
       </h2>
-      <Separator className="my-4 w-11/12" />
-      <div className="grid grid-cols-5 gap-4 sm:grid-cols-8 md:grid-cols-10">
+      <div className="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10">
         {questions.map((question) => (
           <Link
             key={question.id}
             href={`/practice/${question.id}`}
+            aria-label={`Practice question ${question.number}`}
+            className="group flex aspect-square items-center justify-center rounded-xl border bg-card font-semibold shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-md"
           >
-            <Card className="bg-muted/40 hover:bg-primary hover:text-primary-foreground flex aspect-square w-16 items-center justify-center rounded-xl text-base font-semibold shadow-sm transition-colors sm:w-20 sm:text-lg md:w-24 md:text-xl">
-              <span>{question.number}</span>
-              {/*<CardHeader>
-              <CardTitle>{question.number}</CardTitle>
-              <CardDescription>{question.desc ?? ""}</CardDescription>
-            </CardHeader>
-            <CardContent></CardContent>
-            <CardFooter></CardFooter>*/}
-            </Card>
+            <span className="text-lg sm:text-xl">{question.number}</span>
           </Link>
         ))}
       </div>
