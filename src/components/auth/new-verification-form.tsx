@@ -2,7 +2,7 @@
 
 import { BeatLoader } from "react-spinners";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { newVerification } from "~/actions/new-verification";
 import CardWrapper from "~/components/auth/card-wrapper";
@@ -16,27 +16,26 @@ const NewVerificationForm = () => {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
 
-  const onSubmit = useCallback(() => {
-    if (success || error) return;
+  useEffect(() => {
+    if (!token || success || error) return;
 
-    if (!token) {
-      setError("Missing token!");
-      return;
-    }
+    let cancelled = false;
 
     newVerification(token)
       .then((data) => {
+        if (cancelled) return;
         setSuccess(data.success);
         setError(data.error);
       })
       .catch(() => {
+        if (cancelled) return;
         setError("Something went wrong!");
       });
-  }, [token, success, error]);
 
-  useEffect(() => {
-    onSubmit();
-  }, [onSubmit]);
+    return () => {
+      cancelled = true;
+    };
+  }, [token, success, error]);
 
   return (
     <CardWrapper
@@ -45,9 +44,10 @@ const NewVerificationForm = () => {
       backButtonHref="/auth/login"
     >
       <div className="flex w-full items-center justify-center">
-        {!success && !error && <BeatLoader />}
+        {!success && !error && token && <BeatLoader />}
+        {!token && <FormError message="Missing token!" />}
         <FormSucess message={success} />
-        {!success && <FormError message={error} />}
+        {!success && token && <FormError message={error} />}
       </div>
     </CardWrapper>
   );

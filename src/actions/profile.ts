@@ -15,7 +15,7 @@ import { auth } from "~/server/auth";
 
 export const getCurrentUser = async () => {
   const session = await auth();
-  if (!session || !session.user) return null;
+  if (!session?.user) return null;
   return session.user;
 };
 

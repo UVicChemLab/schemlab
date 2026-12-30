@@ -46,13 +46,9 @@ export const defaultOrgRole = {
   roleName: Role.STUDENT,
 } as OrgRole;
 
-export type RolesWithPermissions = {
-  [R in Role]: Partial<{
-    [Key in keyof Permissions]: Partial<{
-      [Action in Permissions[Key]["action"]]: PermissionCheck<Key>;
-    }>;
-  }>;
-};
+export type RolesWithPermissions = Record<Role, Partial<{
+    [Key in keyof Permissions]: Partial<Record<Permissions[Key]["action"], PermissionCheck<Key>>>;
+  }>>;
 
 export type Permissions = {
   organizations: {

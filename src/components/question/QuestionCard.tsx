@@ -121,13 +121,13 @@ const QuestionCard = ({
             onSubmit={(e) => {
               e.preventDefault();
               if (e.type === "submit") {
-                const submitEvent = e.nativeEvent as unknown as SubmitEvent;
+                const submitEvent = e.nativeEvent;
                 const submitButton = submitEvent.submitter as HTMLButtonElement;
                 if (submitButton?.name === "saveQuestionForm") {
-                  // eslint-disable-next-line
+                   
                   ketcher$
                     .get()
-                    ?.getSmiles() // eslint-disable-next-line
+                    ?.getSmiles()  
                     .then((smiles: string) => {
                       if (!smiles || smiles === "") {
                         questionForm.setValue("answer", "");
@@ -144,7 +144,7 @@ const QuestionCard = ({
                         .catch(() => {
                           console.log("error");
                         });
-                    }) // eslint-disable-next-line
+                    })  
                     .catch(() => {
                       questionForm.setValue("answer", "");
                       questionForm.setError(

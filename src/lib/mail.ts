@@ -7,7 +7,7 @@ import { env } from "~/env";
  */
 let resendInstance: Resend | null = null;
 const resend = () => {
-  if (!resendInstance) resendInstance = new Resend(env.AUTH_RESEND_KEY);
+  resendInstance ??= new Resend(env.AUTH_RESEND_KEY);
   return resendInstance;
 };
 

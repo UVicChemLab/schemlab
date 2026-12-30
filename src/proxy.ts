@@ -1,11 +1,11 @@
-import { authConfig } from "./server/auth/config";
+import NextAuth from "next-auth";
+import { authConfig } from "~/server/auth/config";
 import {
   DEFAULT_LOGIN_REDIRECT,
   apiAuthPrefix,
   authRoutes,
   publicRoutes,
-} from "./lib/routes";
-import NextAuth from "next-auth";
+} from "~/lib/routes";
 
 const { auth } = NextAuth(authConfig);
 

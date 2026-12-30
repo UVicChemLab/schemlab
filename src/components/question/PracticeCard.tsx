@@ -91,7 +91,7 @@ const PracticeCard = ({ question }: { question: Question }) => {
       });
     } else if (wrongCount$.get() >= 4) {
       ketcher$.get()?.editor.clear();
-      ketcher$.get()?.setMolecule(question.answer ?? "");
+      void ketcher$.get()?.setMolecule(question.answer ?? "");
       toast({
         variant: "destructive",
         title: "You have reached the maximum number of attempts!",
@@ -148,7 +148,7 @@ const PracticeCard = ({ question }: { question: Question }) => {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (e.type === "submit") {
-                    const submitEvent = e.nativeEvent as unknown as SubmitEvent;
+                    const submitEvent = e.nativeEvent;
                     const submitButton =
                       submitEvent.submitter as HTMLButtonElement;
                     if (submitButton?.name === "saveAnswerForm") {

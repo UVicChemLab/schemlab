@@ -79,7 +79,7 @@ const OrganizationDialog = ({
               user$.orgRoles.push({
                 organizationUniqueName: res.organization.uniqueName,
                 roleName: Role.ORGADMIN,
-              } as OrgRole);
+              });
             }
           } else {
             if (res.organization) {
@@ -97,7 +97,7 @@ const OrganizationDialog = ({
               user$.orgRoles[orgRoleIdx]?.set({
                 organizationUniqueName: res.organization.uniqueName,
                 roleName: Role.ORGADMIN,
-              } as OrgRole);
+              });
             }
           }
         } else {
