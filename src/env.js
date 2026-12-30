@@ -18,6 +18,8 @@ export const env = createEnv({
     AUTH_GITHUB_SECRET: z.string(),
     AUTH_GOOGLE_ID: z.string(),
     AUTH_GOOGLE_SECRET: z.string(),
+    /** Public base URL used in email links; defaults to the production domain */
+    APP_URL: z.url().default("https://chemistrypuzzles.ca"),
   },
 
   /**
@@ -26,7 +28,10 @@ export const env = createEnv({
    * `NEXT_PUBLIC_`.
    */
   client: {
-    // NEXT_PUBLIC_CLIENTVAR: z.string(),
+    /** Base URL of the remote Indigo structure service used by the Ketcher editor */
+    NEXT_PUBLIC_INDIGO_URL: z
+      .url()
+      .default("https://indigo.chemistrypuzzles.ca"),
   },
 
   /**
@@ -43,7 +48,8 @@ export const env = createEnv({
     AUTH_GITHUB_SECRET: process.env.AUTH_GITHUB_SECRET,
     AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
     AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
-    // NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
+    APP_URL: process.env.APP_URL,
+    NEXT_PUBLIC_INDIGO_URL: process.env.NEXT_PUBLIC_INDIGO_URL,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

@@ -4,6 +4,7 @@ import { Editor } from "ketcher-react";
 import { type Ketcher, RemoteStructServiceProvider } from "ketcher-core";
 import type { Observable } from "@legendapp/state";
 import { useRouter } from "next/navigation";
+import { env } from "~/env";
 import "ketcher-react/dist/index.css";
 
 interface ButtonConfig {
@@ -96,7 +97,7 @@ const SketcherEditor = ({
   initialContent?: string;
 }) => {
   const structServiceProvider = new RemoteStructServiceProvider(
-    "https://indigo.chemistrypuzzles.ca/v2",
+    `${env.NEXT_PUBLIC_INDIGO_URL}/v2`,
   );
 
   const router = useRouter();
@@ -109,7 +110,7 @@ const SketcherEditor = ({
         console.log("Error Message:", message);
         router.refresh();
       }}
-      staticResourcesUrl={"https://indigo.chemistrypuzzles.ca"}
+      staticResourcesUrl={env.NEXT_PUBLIC_INDIGO_URL}
       structServiceProvider={structServiceProvider}
       buttons={hiddenButtonsConfig}
       onInit={(ketcher: Ketcher) => {

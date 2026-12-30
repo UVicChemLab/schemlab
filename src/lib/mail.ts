@@ -11,7 +11,7 @@ const resend = () => {
   return resendInstance;
 };
 
-const domain = "https://chemistrypuzzles.ca";
+const domain = env.APP_URL;
 
 export const sendPasswordResetEmail = async (email: string, token: string) => {
   const resetLink = `${domain}/auth/new-password?token=${token}`;

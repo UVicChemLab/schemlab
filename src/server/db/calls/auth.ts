@@ -1,5 +1,6 @@
-"use server";
-
+// Server-only module: imported by server components and actions.
+// Deliberately NOT marked "use server" — these helpers must not become
+// network-callable endpoints (see docs/codebase/ARCHITECTURE.md).
 import { db } from "~/server/db";
 import { eq } from "drizzle-orm";
 import {
@@ -180,6 +181,12 @@ export const getOrgById = async (orgId: number) => {
       image: true,
       link: true,
     },
+    where: (organizations, { eq }) => eq(organizations.id, orgId),
+  });
+};
+/** Full organization row including `createdBy` — needed for permission checks */
+export const getOrganizationRow = async (orgId: number) => {
+  return await db.query.organizations.findFirst({
     where: (organizations, { eq }) => eq(organizations.id, orgId),
   });
 };

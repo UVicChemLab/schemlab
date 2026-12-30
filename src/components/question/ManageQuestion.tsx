@@ -36,7 +36,7 @@ const ManageQuestion = ({
     if (!questionId) return;
     deleteQuestionAction(questionId)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "question" in res) {
           const userQuestions = userQuestions$.get();
           const questionIdx = userQuestions.findIndex(
             (question) => question.id === res.question?.id,

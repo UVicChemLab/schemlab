@@ -32,6 +32,14 @@ run = "bun run lint"
 description = "Typecheck with tsc"
 run = "bun run typecheck"
 
+[tasks.test]
+description = "Run unit tests (Vitest)"
+run = "bun run test"
+
+[tasks.test-e2e]
+description = "Run E2E smoke tests (Playwright; starts dev server)"
+run = "bun run test:e2e"
+
 [tasks.db-up]
 description = "Start the local Postgres database (Docker)"
 run = "bash ./start-database.sh"

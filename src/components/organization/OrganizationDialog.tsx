@@ -67,7 +67,7 @@ const OrganizationDialog = ({
       action === "create" ? createOrganizationAction : updateOrganizationAction;
     orgAction(values)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "organization" in res) {
           toast.success(res.message);
           if (action === "create") {
             if (res.organization) {

@@ -43,9 +43,11 @@ import from them (see CONCERNS.md).
 
 | Tool | Purpose | Evidence |
 |------|---------|----------|
-| mise | Pins bun 1.5 + node 26; task runner (`mise run dev/build/lint/typecheck/db-*`) | `mise.toml` |
+| mise | Pins bun 1.5 + node 26; task runner (`mise run dev/build/lint/typecheck/test/db-*`) | `mise.toml` |
 | eslint 10 + typescript-eslint 8.79 (flat config) | Linting incl. type-checked rules and drizzle safety rules | `eslint.config.mjs` |
 | typescript 5.9 | Typechecking (`tsc --noEmit`) | `package.json` |
+| vitest 5 | Unit + action-layer tests (35 tests) | `vitest.config.ts`, `src/**/*.test.ts` |
+| playwright | E2E smoke tests (Chromium) | `playwright.config.ts`, `e2e/` |
 | prettier + prettier-plugin-tailwindcss | Formatting + Tailwind class sorting | `prettier.config.js` |
 | drizzle-kit | Schema push/generate/studio | `drizzle.config.ts` |
 | @types/{bun,node,react,react-dom} | Type definitions | `package.json` |
@@ -60,6 +62,8 @@ mise run build        # next build
 mise run start        # next start
 mise run lint         # eslint .
 mise run typecheck    # tsc --noEmit
+mise run test         # vitest run (unit tests)
+mise run test-e2e     # playwright test (E2E smoke; starts dev server)
 mise run db-up        # bash ./start-database.sh (Docker Postgres on :5432)
 mise run db-push      # drizzle-kit push
 mise run db-generate  # drizzle-kit generate (needs interactive TTY with kit 0.31)
@@ -73,6 +77,9 @@ mise run db-generate  # drizzle-kit generate (needs interactive TTY with kit 0.3
 - Required env vars (validated at import time by `src/env.js` via `@t3-oss/env-nextjs`):
   `DATABASE_URL`, `NODE_ENV`, `UPLOADTHING_TOKEN`, `AUTH_SECRET`, `AUTH_RESEND_KEY`,
   `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`
+- Optional env vars with defaults: `APP_URL` (email link base URL, default
+  `https://chemistrypuzzles.ca`), `NEXT_PUBLIC_INDIGO_URL` (Ketcher structure service,
+  default `https://indigo.chemistrypuzzles.ca`)
 - Escape hatch: `SKIP_ENV_VALIDATION=1` skips validation (used for builds without secrets)
 - Deployment/runtime constraints: no Dockerfile/CI in repo; `next.config.mjs` allows
   remote images only from `utfs.io` (UploadThing CDN)

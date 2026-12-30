@@ -49,9 +49,9 @@ import { useProfile } from "~/components/profile-provider";
 import { Badge } from "~/components/ui/badge";
 import { observable } from "@legendapp/state";
 import { cn } from "~/lib/utils";
-import { getAllOrganizations } from "~/server/db/calls/auth";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { type Organization } from "~/server/db/schema";
+import { getJoinableOrganizationsAction } from "~/actions/organization";
 
 const ProfilePage = () => {
   const [isPending, startTransition] = useTransition();
@@ -63,7 +63,7 @@ const ProfilePage = () => {
 
   useEffectOnce(() => {
     const fetchOrganizations = async () => {
-      const orgsData: Organization[] = await getAllOrganizations();
+      const orgsData: Organization[] = await getJoinableOrganizationsAction();
       if (orgsData) {
         organizations$.set(orgsData);
       }

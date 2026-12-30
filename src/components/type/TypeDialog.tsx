@@ -77,7 +77,7 @@ const TypeDialog = ({
       action === "create" ? createTypeAction : updateTypeAction;
     qTypeAction(values)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "type" in res) {
           if (action !== "update") {
             if (res.type) {
               userQuestionTypes$.push(res.type);

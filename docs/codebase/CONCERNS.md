@@ -6,12 +6,12 @@
 
 | Severity | Concern | Evidence | Impact | Suggested action |
 |----------|---------|----------|--------|------------------|
-| high | Question answers are exposed to clients: `/practice/:id` is public, the page passes the full `Question` row (including `answer` SMILES) to the client-side `PracticeCard`, which compares answers in the browser and renders the solution in Ketcher after 5 failed attempts | `src/app/(public)/practice/[id]/page.tsx`, `src/components/question/PracticeCard.tsx` (`onSubmit` compares `values.answer === question.answer`), `src/proxy.ts` + `src/lib/routes.ts` (public route) | Anyone can read solutions from the RSC/network payload — practice grading is trivially bypassable | Move answer checking to a server action that returns only correct/incorrect; never serialize `answer` to the client |
-| high | Server actions don't enforce the permission matrix; `deleteQuestionAction` doesn't even require authentication | `src/actions/question.ts` (`createQuestionAction`/`updateQuestionAction` check only `getCurrentUser()`; `deleteQuestionAction` has no checks) vs UI-side gating in `src/components/question/ManageQuestion.tsx` (`hasPermission(...)`) | Authenticated users can create/update/delete others' content by calling actions directly; unauthenticated callers can delete questions | Call `hasPermission()` inside every mutating action (it is designed for server use and works with `ExtendedUser` from session) |
-| high | The `role` table is never seeded — migrations create it empty, and `createUserOrganizationRole` silently no-ops when the role lookup fails | `drizzle/0000_flat_lady_vermin.sql` (creates `role`, no INSERTs), `src/server/db/calls/auth.ts` (`createUserOrganizationRole` returns `undefined` if org/role lookup misses) | New sign-ups get no org role unless roles were seeded manually in each environment; permission checks then behave unpredictably | Add a seed script/task (`mise run db-seed`) inserting the four roles + the default `ChemPuzz` organization |
+| ~~high~~ **resolved** | ~~Answers exposed to clients~~ — answer checking now happens in a server action; the practice page strips `answer` from the client payload and an E2E test guards the regression | `src/actions/question.ts` (`checkQuestionAnswerAction`, `getQuestionSolutionAction`), `src/app/(public)/practice/[id]/page.tsx`, `e2e/smoke.spec.ts` | — | The solution-reveal action is still callable directly (client-tracked attempts, practice-only UX) — acceptable per team decision |
+| ~~high~~ **resolved** | ~~Server actions lack authorization~~ — every mutating action now runs `hasPermission()` (or returns Unauthorized), and db call modules are no longer `"use server"` endpoints | `src/actions/{question,set,level,questionTypes,organization}.ts`, removed `"use server"` headers in `src/server/db/calls/*` | — | Note: the matrix itself grants `questions.update/delete` to instructor/student as plain `true` — tighten `src/server/auth/permissions.ts` if questions should be creator-only |
+| med | `createUserOrganizationRole` silently no-ops if the role/org lookup misses — roles are provisioned by the database and sign-up flow (per team: no seed script; environments must have roles present) | `src/server/db/calls/auth.ts`, `drizzle/0000_flat_lady_vermin.sql` | New users get no org role in a fresh environment, breaking permission checks | [ASK USER resolved]: team confirmed roles come from the DB/sign-up; consider surfacing a warning log when the lookup misses |
 | med | `login.ts` imports Next.js internal module `next/dist/client/components/redirect-error` | `src/actions/login.ts` line 21 | Breaks silently on Next.js minor upgrades (it typechecks today on 16.5.3, but it is not public API) | Replace with Auth.js's own error typing or a try/catch on `NEXT_REDIRECT` digest |
 | med | Raw DB error messages are returned to clients in result `message` fields and shown in toasts | e.g. `src/server/db/calls/crud.ts` (`Error: ${errorMessage}`), `auth.ts` same pattern | Leaks schema/internal details to end users | Log full error server-side; return generic user-facing messages |
-| med | `getAllOrganizations` is exposed as a `"use server"` export invoked from the profile page client component | `src/server/db/calls/auth.ts` (`"use server"` header), `src/app/app/profile/page.tsx` (`useEffectOnce` fetch) | Any authenticated user can enumerate every organization (fine today; would matter if orgs are meant to be private) | Filter to public orgs or proxy through an action with visibility rules |
+| low | The `answers` table is dead schema — answers live inline on `questions.answer` (SMILES). The commented-out `answerid` FK on `questions` shows answers were once separate rows; the design was abandoned | `src/server/db/schema.ts` (lines 212–214 commented FK, table at 317), no db-call helper touches it | Confusion only; no data written to it | Drop the table in a future migration if no feature needs it |
 
 ### 2) Technical Debt
 
@@ -55,30 +55,37 @@
 | `package.json` / `bun.lock` | Dependency modernization just landed | 6 changes each in 90 days | Prefer `mise exec -- bun add` with explicit versions; typecheck+build after each cluster |
 | `src/server/auth/config.ts` + `src/proxy.ts` | Auth-critical, beta dependency (next-auth beta.32) | 2 changes each | Change only with a manual auth smoke test (credentials + one OAuth provider) |
 
-### 6) `[ASK USER]` Questions
+### 6) `[ASK USER]` Questions (all resolved — recorded for history)
 
-1. [ASK USER] Should practice answers move to server-side checking (recommended; closes
-   the answer-exposure gap), or is client-side checking acceptable because this is an
-   open practice tool where solutions are eventually revealed anyway?
-2. [ASK USER] Should server actions enforce the role/permission matrix server-side
-   (recommended), and if so, is the current matrix in `src/server/auth/permissions.ts`
-   the intended source of truth?
-3. [ASK USER] Are the hardcoded `chemistrypuzzles.ca` domains (email links in
-   `src/lib/mail.ts`, Indigo service in `src/components/sketcher/editor.tsx`) meant to
-   be environment-configurable, or is this deployment fixed to that domain?
-4. [ASK USER] Is the `role` table seeded manually in the production database (the repo
-   contains no seed), and should we add a committed seed task?
-5. [ASK USER] Should the unused `answer` table and dead UI primitives be removed now,
-   or kept for planned features?
-6. [ASK USER] Is any test coverage desired (e.g. Vitest for actions/permissions,
-   Playwright for the practice flow), given none exists today?
+1. ~~Server-side answer checking?~~ **Resolved: implemented.** `checkQuestionAnswerAction`
+   + `getQuestionSolutionAction` in `src/actions/question.ts`; page strips `answer`;
+   E2E regression test guards the payload.
+2. ~~Enforce permission matrix in server actions?~~ **Resolved: implemented** in all
+   mutating actions (`question`, `set`, `level`, `questionTypes`, `organization`);
+   `src/server/auth/permissions.ts` remains the source of truth. NOTE: the matrix
+   grants `questions.update/delete` to instructor/student as plain `true` — tighten it
+   there if questions should be creator-only like sets/types/levels.
+3. ~~Hardcoded domains configurable?~~ **Resolved: implemented.** `env.APP_URL` (email
+   links, default `https://chemistrypuzzles.ca`) and `env.NEXT_PUBLIC_INDIGO_URL`
+   (Ketcher service, default `https://indigo.chemistrypuzzles.ca`).
+4. ~~Seed the role table?~~ **Resolved: no.** Roles are provisioned by the database and
+   the sign-up flow; no seed task. Environments must have roles present (risk noted in
+   Top Risks).
+5. ~~Why is the `answers` table unused / where are answers stored?~~ **Answered:** it is
+   leftover schema from an abandoned design (see commented-out `answerid` FK on
+   `questions`); answers live inline on `questions.answer` as SMILES strings. Table
+   kept; drop in a future migration if unwanted.
+6. ~~Add test coverage?~~ **Resolved: implemented.** Vitest (35 unit/action tests) +
+   Playwright E2E smoke (9 specs) — see `docs/codebase/TESTING.md`.
 
 ### 7) Evidence
 
 - `docs/codebase/.codebase-scan.txt` (high-churn files; no TODOs; no CI/security configs)
-- `src/components/question/PracticeCard.tsx`, `src/app/(public)/practice/[id]/page.tsx`,
-  `src/proxy.ts`, `src/lib/routes.ts` (answer exposure)
-- `src/actions/question.ts` (missing server-side checks)
-- `drizzle/0000_flat_lady_vermin.sql`, `src/server/db/calls/auth.ts` (role seeding gap)
-- `src/server/db/calls/crud.ts` (raw error messages; full-table queries)
+- `src/actions/question.ts` (server-side answer checking + permission enforcement),
+  `src/app/(public)/practice/[id]/page.tsx` (answer stripped from payload)
+- `src/actions/{set,level,questionTypes,organization}.ts` (permission enforcement)
+- `src/server/auth/permissions.test.ts`, `src/actions/question.test.ts`,
+  `e2e/smoke.spec.ts` (tests as executable evidence)
+- `src/lib/mail.ts` + `src/components/sketcher/editor.tsx` (env-configurable domains)
+- `drizzle/0000_flat_lady_vermin.sql`, `src/server/db/calls/auth.ts` (role provisioning)
 - `git log` recent history (modernization churn) referenced via scan output

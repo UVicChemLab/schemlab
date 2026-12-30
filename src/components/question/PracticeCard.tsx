@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Question } from "~/server/db/schema";
+import type { PracticeQuestion } from "~/lib/types";
+import {
+  checkQuestionAnswerAction,
+  getQuestionSolutionAction,
+} from "~/actions/question";
 import {
   Card,
   CardContent,
@@ -48,7 +52,7 @@ const Sketcher = dynamic(() => import("~/components/sketcher/editor"), {
   ),
 });
 
-const PracticeCard = ({ question }: { question: Question }) => {
+const PracticeCard = ({ question }: { question: PracticeQuestion }) => {
   const answerForm = useForm<z.infer<typeof AnswerSchema>>({
     resolver: zodResolver(AnswerSchema),
     defaultValues: {
@@ -89,27 +93,53 @@ const PracticeCard = ({ question }: { question: Question }) => {
   }, [currentImage$]);
 
   function onSubmit(values: z.infer<typeof AnswerSchema>) {
-    if (values.answer === question.answer) {
-      solved$.set(true);
-      toast.success("Correct Answer!", {
-        description: "You got it right!",
+    const questionId = question.id;
+    if (questionId == null) {
+      toast.error("Something went wrong", {
+        description: "This question could not be found.",
       });
-    } else {
-      const nextCount = wrongCount$.get() + 1;
-      wrongCount$.set(nextCount);
-      if (nextCount >= MAX_ATTEMPTS) {
-        revealed$.set(true);
-        ketcher$.get()?.editor.clear();
-        void ketcher$.get()?.setMolecule(question.answer ?? "");
-        toast.error("Out of attempts", {
-          description: "The solution has been loaded in the editor.",
-        });
-      } else {
-        toast.error("Wrong Answer!", {
-          description: `${MAX_ATTEMPTS - nextCount} attempt${MAX_ATTEMPTS - nextCount === 1 ? "" : "s"} remaining — try again!`,
-        });
-      }
+      return;
     }
+    checkQuestionAnswerAction(questionId, values.answer)
+      .then((res) => {
+        if ("error" in res && res.error) {
+          toast.error("Something went wrong", { description: res.error });
+          return;
+        }
+        if (res.correct) {
+          solved$.set(true);
+          toast.success("Correct Answer!", {
+            description: "You got it right!",
+          });
+          return;
+        }
+
+        const nextCount = wrongCount$.get() + 1;
+        wrongCount$.set(nextCount);
+        if (nextCount >= MAX_ATTEMPTS) {
+          revealed$.set(true);
+          getQuestionSolutionAction(questionId)
+            .then((solution) => {
+              if ("answer" in solution && solution.answer) {
+                ketcher$.get()?.editor.clear();
+                void ketcher$.get()?.setMolecule(solution.answer);
+              }
+            })
+            .catch(() => console.log("error"));
+          toast.error("Out of attempts", {
+            description: "The solution has been loaded in the editor.",
+          });
+        } else {
+          toast.error("Wrong Answer!", {
+            description: `${MAX_ATTEMPTS - nextCount} attempt${MAX_ATTEMPTS - nextCount === 1 ? "" : "s"} remaining — try again!`,
+          });
+        }
+      })
+      .catch(() => {
+        toast.error("Something went wrong", {
+          description: "Could not check your answer — please try again.",
+        });
+      });
     answerForm.reset();
   }
 

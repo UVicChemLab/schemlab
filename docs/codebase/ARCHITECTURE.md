@@ -26,7 +26,8 @@ Browser → src/proxy.ts (auth guard: public/auth/api route classification)
         → RSC page (src/app/**/page.tsx) fetches via db calls or getCurrentUser()
         → client components render with legendapp observables
         → mutations: client component → server action (src/actions/*)
-        → db call helper (src/server/db/calls/*) → Drizzle → postgres.js → PostgreSQL
+        → hasPermission check → db call helper (src/server/db/calls/*)
+        → Drizzle → postgres.js → PostgreSQL
         → result object {success, message, ...} → sonner toast / state update
 ```
 
@@ -35,11 +36,14 @@ Browser → src/proxy.ts (auth guard: public/auth/api route classification)
    prefix-matched from `src/lib/routes.ts`
 2. Example read path: `/app/home` → `getAllQuestions()` (`src/server/db/calls/crud.ts`)
    → `QuestionGrid` renders numbered cards → `/practice/[id]`
-3. Example write path: `PracticeCard` submit → `ketcher.getSmiles()` → client compares
-   against `question.answer` → toast/confetti (no server round-trip for checking)
+3. Example practice path: `/practice/[id]` serializes the question **without** its
+   answer (`PracticeQuestion` type); submit → `checkQuestionAnswerAction(id, smiles)`
+   server action → `{correct}` only; after 5 failed attempts →
+   `getQuestionSolutionAction(id)` fetches the SMILES for the editor reveal
 4. Example CRUD path: `ManageQuestion` → `deleteQuestionAction(id)`
-   (`src/actions/question.ts`) → `deleteQuestion` (`crud.ts`) → Drizzle delete with
-   `returning()` → observable list update + `toast.success`
+   (`src/actions/question.ts`) → auth + `hasPermission` check → `deleteQuestion`
+   (`crud.ts`) → Drizzle delete with `returning()` → observable list update +
+   `toast.success`
 
 ### 3) Layer/Module Responsibilities
 
@@ -68,12 +72,14 @@ Browser → src/proxy.ts (auth guard: public/auth/api route classification)
 
 ### 5) Known Architectural Risks
 
-- **Answers are checked client-side and shipped to the client** — `/practice/[id]` is a
-  public route and the RSC payload contains `question.answer`; a motivated user can
-  read solutions from the network response (detail in CONCERNS.md)
-- **Server actions enforce authentication inconsistently, permissions not at all** —
-  `deleteQuestionAction` has no user check; create/update only check "is logged in"
-  (detail in CONCERNS.md)
+- **Server actions are the only authorization boundary and are covered by unit tests** —
+  every mutating action checks `getCurrentUser()` + `hasPermission()`; db call modules
+  are plain server modules (not `"use server"` endpoints). Remaining nuance: the
+  permission matrix itself grants `questions.update/delete` to instructor/student as
+  plain `true` (see CONCERNS.md)
+- **Solution-reveal action is callable directly** — `getQuestionSolutionAction` returns
+  the SMILES to anyone who calls it; attempts are client-tracked. Accepted trade-off
+  for a practice tool with eventual reveal (team decision)
 - **`login.ts` imports Next.js internals** (`next/dist/client/components/redirect-error`)
   — brittle across Next upgrades
 - **`src/app/route.ts`-style root redirects removed**, but `redirect()` inside

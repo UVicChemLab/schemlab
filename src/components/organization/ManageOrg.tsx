@@ -35,7 +35,7 @@ const ManageOrg = ({
     if (!orgId) return;
     deleteOrganizationAction(orgId)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "organization" in res) {
           const userOrgs = userOrganizations$.get();
           const orgIdx = userOrgs.findIndex(
             (org) => org.id === res.organization?.id,

@@ -38,7 +38,7 @@ const ManageLevel = ({
     if (!levelId) return;
     deleteLevelAction(levelId)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "level" in res) {
           const userLevels = userLevels$.get();
           const levelIdx = userLevels.findIndex(
             (level) => level.id === res.level?.id,

@@ -15,6 +15,12 @@ export type QuestionTime = {
   seconds: number;
 };
 
+/**
+ * A question safe to serialize to the client: the answer (SMILES) is stripped so
+ * solutions are only ever delivered via the dedicated reveal server action.
+ */
+export type PracticeQuestion = Omit<Question, "answer">;
+
 export enum Role {
   ADMIN = "admin",
   ORGADMIN = "orgAdmin",

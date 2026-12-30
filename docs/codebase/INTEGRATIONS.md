@@ -12,7 +12,7 @@
 | Auth.js OAuth: Google | OAuth provider | Social sign-in | `AUTH_GOOGLE_ID`/`AUTH_GOOGLE_SECRET` | med | `src/server/auth/config.ts` |
 | Auth.js Resend provider | Magic-link provider | Email sign-in option | `AUTH_RESEND_KEY` | med | `src/server/auth/config.ts` (providers array) |
 | UploadThing | File storage API + CDN (`utfs.io`) | Question media uploads (images ≤4MB, videos ≤16MB) | `UPLOADTHING_TOKEN` | med | `src/server/uploadthing/core.ts`, `next.config.mjs` |
-| Indigo structure service (remote) | HTTP API (Ketcher service provider) | Molecule rendering/SMILES backend for the sketcher | none (public endpoint) | high (core practice feature) | `src/components/sketcher/editor.tsx` (`https://indigo.chemistrypuzzles.ca/v2`) |
+| Indigo structure service (remote) | HTTP API (Ketcher service provider) | Molecule rendering/SMILES backend for the sketcher | none (public endpoint) | high (core practice feature) | `src/components/sketcher/editor.tsx` (`env.NEXT_PUBLIC_INDIGO_URL` + `/v2`, default `https://indigo.chemistrypuzzles.ca`) |
 
 ### 2) Data Stores
 
@@ -33,10 +33,9 @@ call helper; questions store their answer inline as SMILES `varchar(1024)`.
   validated at import time by `src/env.js` (`@t3-oss/env-nextjs` + Zod 4);
   `mise.local.toml` (gitignored) holds personal/tool secrets (e.g. `NVIDIA_API_KEY`
   for local agent tooling, not used by the app)
-- Hardcoding checks: two verified hardcoded production URLs — email link domain
-  `https://chemistrypuzzles.ca` (`src/lib/mail.ts`) and the Indigo endpoint
-  `https://indigo.chemistrypuzzles.ca` (`src/components/sketcher/editor.tsx`); neither
-  is env-configurable
+- Hardcoding checks: none remaining — the email link domain is `env.APP_URL` and the
+  Indigo endpoint is `env.NEXT_PUBLIC_INDIGO_URL` (both optional with production
+  defaults, configured in `src/env.js`)
 - Rotation/lifecycle: no documented rotation process; a NVIDIA API key previously sat
   in a plaintext file (flagged for rotation during modernization)
 

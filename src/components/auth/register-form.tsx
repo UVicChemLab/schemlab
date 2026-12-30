@@ -35,7 +35,7 @@ import { FormSucess } from "~/components/ui/form-success";
 import { register } from "~/actions/register";
 import { Memo } from "@legendapp/state/react";
 import { observable, observe } from "@legendapp/state";
-import { getAllOrganizations, getAllRoles } from "~/server/db/calls/auth";
+import { getRegistrationOptionsAction } from "~/actions/organization";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { type RoleCallReturn } from "~/server/db/calls/auth";
@@ -51,12 +51,10 @@ const RegisterForm = () => {
 
   useEffect(() => {
     const fetchOrganizations = async () => {
-      const orgCall: Promise<Organization[]> = getAllOrganizations();
-      const roleCall: Promise<RoleCallReturn[]> = getAllRoles();
-      const [orgData, roleData] = await Promise.all([orgCall, roleCall]);
+      const { organizations, roles } = await getRegistrationOptionsAction();
       observe(() => {
-        organizations$.set(orgData);
-        roles$.set(roleData);
+        organizations$.set(organizations);
+        roles$.set(roles);
       });
     };
 

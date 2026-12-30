@@ -77,7 +77,7 @@ const TypeDialog = ({
       action === "create" ? createLevelAction : updateLevelAction;
     levelAction(values)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "level" in res) {
           if (action !== "update") {
             if (res.level) {
               userLevels$.push(res.level);

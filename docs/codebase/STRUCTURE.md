@@ -14,6 +14,8 @@
 | `src/hooks/` | Client hooks (`use-current-user.ts`) | directory listing |
 | `src/styles/` | `globals.css` — Tailwind 4 CSS-first config, OKLCH design tokens | `src/styles/globals.css` |
 | `drizzle/` + `drizzle.config.ts` | Generated migrations (one: `0000_flat_lady_vermin`) + kit config | `drizzle/meta/_journal.json` |
+| `e2e/` + `playwright.config.ts` | Playwright E2E smoke specs (auto-starts dev server) | `e2e/smoke.spec.ts` |
+| `vitest.config.ts` + `vitest.setup.ts` | Unit test runner config (alias `~` → `src`, dummy env seeding) | `vitest.config.ts` |
 | `docs/` | This documentation set (+ scan artifact `.codebase-scan.txt`) | directory listing |
 | `public/` | Static assets (`compound.png` logo/favicon) | directory listing |
 | `mise.toml` / `mise.local.toml` | Tool pins + tasks / local secrets | `mise.toml` |

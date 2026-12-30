@@ -38,7 +38,7 @@ const ManageSet = ({
     if (!setId) return;
     deleteSetAction(setId)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "set" in res) {
           const userSets = userSets$.get();
           const setIdx = userSets.findIndex((set) => set.id === res.set?.id);
           userSets$[setIdx]?.delete();

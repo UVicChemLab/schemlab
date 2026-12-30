@@ -1,5 +1,6 @@
-"use server";
-
+// Server-only module: imported by server components and actions.
+// Deliberately NOT marked "use server" — these helpers must not become
+// network-callable endpoints (see docs/codebase/ARCHITECTURE.md).
 import { db } from "~/server/db";
 import {
   type Set,
@@ -26,6 +27,24 @@ export const getQuestionById = async (id: number) => {
 
 export const getAllQuestions = async () => {
   return (await db.query.questions.findMany()) as Question[];
+};
+
+export const getSetById = async (id: number) => {
+  return await db.query.sets.findFirst({
+    where: (sets, { eq }) => eq(sets.id, id),
+  });
+};
+
+export const getTypeById = async (id: number) => {
+  return await db.query.types.findFirst({
+    where: (types, { eq }) => eq(types.id, id),
+  });
+};
+
+export const getLevelById = async (id: number) => {
+  return await db.query.levels.findFirst({
+    where: (levels, { eq }) => eq(levels.id, id),
+  });
 };
 
 export const getAllQuestionsForUser = async (userId: string) => {

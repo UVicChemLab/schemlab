@@ -77,7 +77,7 @@ const SetDialog = ({
     const setAction = action === "create" ? createSetAction : updateSetAction;
     setAction(values)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "set" in res) {
           if (action !== "update") {
             if (res.set) {
               userSets$.push(res.set);

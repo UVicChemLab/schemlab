@@ -49,3 +49,6 @@ mise.*.local.toml
 
 # typescript
 *.tsbuildinfo
+# playwright
+test-results/
+playwright-report/

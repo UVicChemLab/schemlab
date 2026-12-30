@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import PracticeCard from "~/components/question/PracticeCard";
-import { type Question } from "~/server/db/schema";
 import { getQuestionById } from "~/server/db/calls/crud";
 
 type Params = Promise<{ id: string }>;
@@ -19,10 +18,15 @@ export async function generateMetadata({
 
 const PracticeQuestionPage = async ({ params }: { params: Params }) => {
   const { id } = await params;
-  const questionDets: Question = await getQuestionById(parseInt(id));
+  const question = await getQuestionById(parseInt(id));
+  if (!question) return null;
+
+  // Never serialize the answer to the client — checking happens in a server
+  // action and the solution is only fetched via the reveal action.
+  const { answer: _answer, ...safeQuestion } = question;
   return (
     <div>
-      <PracticeCard question={questionDets} />
+      <PracticeCard question={safeQuestion} />
     </div>
   );
 };

@@ -38,7 +38,7 @@ const ManageType = ({
     if (!typeId) return;
     deleteTypeAction(typeId)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "type" in res) {
           const userQTypes = userQuestionTypes$.get();
           const typeIdx = userQTypes.findIndex(
             (type) => type.id === res.type?.id,
