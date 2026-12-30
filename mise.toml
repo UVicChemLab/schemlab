@@ -59,3 +59,7 @@ run = "bun run db:push"
 [tasks.db-studio]
 description = "Open Drizzle Studio"
 run = "bun run db:studio"
+
+[tasks.db-sync]
+description = "Copy production data into local dev (wipes local data)"
+run = "bash ./scripts/sync-dev-from-prod.sh"

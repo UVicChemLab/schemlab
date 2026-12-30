@@ -53,7 +53,15 @@ mise run db-up
 
 # Apply the schema
 mise run db-push
+
+# Optional: mirror production data into local dev (wipes local data!)
+mise run db-sync
 ```
+
+`mise run db-sync` dumps production (via `PROD_DATABASE_URL`, the **direct**
+Neon endpoint, added to `mise.local.toml`) and restores it locally. The local
+dev DB then contains real user emails, password hashes and OAuth tokens —
+keep it on your machine and never commit or share dumps.
 
 Then fill in `mise.local.toml` (created from `mise.local.toml.example` by
 `mise run setup`) with your real credentials — see the environment variables

@@ -1,4 +1,19 @@
+import { execSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
+
+/**
+ * The local dev database is a copy of production data (see README). These
+ * specs therefore discover data dynamically instead of hardcoding ids.
+ */
+const psql = (sql: string): string =>
+  execSync(
+    `docker exec schemlab-postgres psql -U postgres -d schemlab -t -A -c "${sql}"`,
+  )
+    .toString()
+    .trim();
+
+const firstQuestionId = () =>
+  psql("SELECT MIN(queston_id) FROM question");
 
 test.describe("public pages", () => {
   test("landing page renders hero and CTAs", async ({ page }) => {
@@ -9,11 +24,11 @@ test.describe("public pages", () => {
     await expect(page.getByRole("link", { name: "Start practicing" })).toBeVisible();
   });
 
-  test("practice grid lists seeded questions", async ({ page }) => {
+  test("practice grid lists questions", async ({ page }) => {
     await page.goto("/practice");
     await expect(page.getByText("Practice Questions")).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /practice question 1/i }),
+      page.locator('a[href^="/practice/"]').first(),
     ).toBeVisible();
   });
 });
@@ -22,14 +37,22 @@ test.describe("practice flow", () => {
   test("question page renders without exposing the answer", async ({
     page,
   }) => {
-    await page.goto("/practice/4");
-    await expect(page.getByRole("heading", { name: "Question 1" })).toBeVisible();
-    await expect(page.getByText("Draw the structure of ethanol.")).toBeVisible();
+    const id = firstQuestionId();
+    const answer = psql(
+      `SELECT answer FROM question WHERE queston_id = ${id}`,
+    );
+
+    await page.goto(`/practice/${id}`);
+    await expect(
+      page.getByRole("heading", { name: /Question \d+/ }),
+    ).toBeVisible();
 
     // Security regression: the SMILES answer must never be serialized to the
     // client payload — checking happens in a server action.
     const content = await page.content();
-    expect(content).not.toContain("CCO");
+    if (answer) {
+      expect(content).not.toContain(answer);
+    }
   });
 });
 
