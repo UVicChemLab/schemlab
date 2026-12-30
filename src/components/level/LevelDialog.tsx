@@ -57,7 +57,7 @@ const TypeDialog = ({
   userLevels$: Observable<Level[]>;
   userOrgs$: Observable<Organization[]>;
 }) => {
-    const levelForm = useForm<z.infer<typeof LevelSchema>>({
+    const levelForm = useForm<z.input<typeof LevelSchema>, unknown, z.output<typeof LevelSchema>>({
     resolver: zodResolver(LevelSchema),
     defaultValues: {
       id: level?.id ?? 0,
@@ -72,7 +72,7 @@ const TypeDialog = ({
     },
   });
 
-  function onSubmit(values: z.infer<typeof LevelSchema>) {
+  function onSubmit(values: z.output<typeof LevelSchema>) {
     const levelAction =
       action === "create" ? createLevelAction : updateLevelAction;
     levelAction(values)

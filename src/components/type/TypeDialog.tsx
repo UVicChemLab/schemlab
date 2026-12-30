@@ -57,7 +57,7 @@ const TypeDialog = ({
   userQuestionTypes$: Observable<QuestionType[]>;
   userOrgs$: Observable<Organization[]>;
 }) => {
-    const qTypeForm = useForm<z.infer<typeof QuestionTypeSchema>>({
+    const qTypeForm = useForm<z.input<typeof QuestionTypeSchema>, unknown, z.output<typeof QuestionTypeSchema>>({
     resolver: zodResolver(QuestionTypeSchema),
     defaultValues: {
       id: qType?.id ?? 0,
@@ -72,7 +72,7 @@ const TypeDialog = ({
     },
   });
 
-  function onSubmit(values: z.infer<typeof QuestionTypeSchema>) {
+  function onSubmit(values: z.output<typeof QuestionTypeSchema>) {
     const qTypeAction =
       action === "create" ? createTypeAction : updateTypeAction;
     qTypeAction(values)

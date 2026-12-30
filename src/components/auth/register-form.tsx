@@ -65,7 +65,7 @@ const RegisterForm = () => {
     });
   }, [organizations$, roles$]);
 
-  const form = useForm<z.infer<typeof RegisterSchema>>({
+  const form = useForm<z.input<typeof RegisterSchema>, unknown, z.output<typeof RegisterSchema>>({
     resolver: zodResolver(RegisterSchema),
     defaultValues: {
       email: "",

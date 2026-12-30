@@ -57,7 +57,7 @@ const SetDialog = ({
   userSets$: Observable<Set[]>;
   userOrgs$: Observable<Organization[]>;
 }) => {
-    const setForm = useForm<z.infer<typeof SetSchema>>({
+    const setForm = useForm<z.input<typeof SetSchema>, unknown, z.output<typeof SetSchema>>({
     resolver: zodResolver(SetSchema),
     defaultValues: {
       id: set?.id ?? 0,
@@ -73,7 +73,7 @@ const SetDialog = ({
     },
   });
 
-  function onSubmit(values: z.infer<typeof SetSchema>) {
+  function onSubmit(values: z.output<typeof SetSchema>) {
     const setAction = action === "create" ? createSetAction : updateSetAction;
     setAction(values)
       .then((res) => {
