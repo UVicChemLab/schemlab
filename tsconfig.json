@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
-    /* Base Options: */
-    "esModuleInterop": true,
+    /* Base Options (TS6+: esModuleInterop/allowSyntheticDefaultImports are
+       permanent defaults — do not re-add them) */
     "skipLibCheck": true,
     "target": "es2022",
     "allowJs": true,
@@ -15,7 +15,6 @@
     /* Bundled projects */
     "lib": [
       "dom",
-      "dom.iterable",
       "ES2022"
     ],
     "noEmit": true,
@@ -33,7 +32,8 @@
       "~/*": [
         "./src/*"
       ]
-    }
+    },
+    "esModuleInterop": true
   },
   "include": [
     "next-env.d.ts",
