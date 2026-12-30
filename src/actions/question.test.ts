@@ -128,12 +128,8 @@ describe("updateQuestionAction", () => {
     expect(updateQuestionMock).not.toHaveBeenCalled();
   });
 
-  it("denies users whose role lacks update permission for the data", async () => {
-    // Current matrix allows instructors to update any question; this test uses
-    // the generic denial path to document enforcement wiring.
-    const user = makeUser("other-user", Role.INSTRUCTOR);
-    user.orgRoles = []; // no org roles → no permission source
-    mockGetCurrentUser.mockResolvedValue(user);
+  it("denies users who are not the question creator", async () => {
+    mockGetCurrentUser.mockResolvedValue(makeUser("other-user", Role.INSTRUCTOR));
     getQuestionByIdMock.mockResolvedValue(ownQuestion);
 
     const result = await updateQuestionAction(values, 4);
@@ -177,12 +173,8 @@ describe("deleteQuestionAction", () => {
     expect(deleteQuestionMock).not.toHaveBeenCalled();
   });
 
-  it("denies users with no org roles", async () => {
-    // Current matrix allows students to delete any question; a user with no
-    // org roles has no permission source and must be denied.
-    const user = makeUser("student-1", Role.STUDENT);
-    user.orgRoles = [];
-    mockGetCurrentUser.mockResolvedValue(user);
+  it("denies non-creator students", async () => {
+    mockGetCurrentUser.mockResolvedValue(makeUser("student-1", Role.STUDENT));
     getQuestionByIdMock.mockResolvedValue(ownQuestion);
 
     const result = await deleteQuestionAction(4);

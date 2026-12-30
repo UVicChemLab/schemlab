@@ -74,9 +74,9 @@ Browser → src/proxy.ts (auth guard: public/auth/api route classification)
 
 - **Server actions are the only authorization boundary and are covered by unit tests** —
   every mutating action checks `getCurrentUser()` + `hasPermission()`; db call modules
-  are plain server modules (not `"use server"` endpoints). Remaining nuance: the
-  permission matrix itself grants `questions.update/delete` to instructor/student as
-  plain `true` (see CONCERNS.md)
+  are plain server modules (not `"use server"` endpoints). Matrix semantics: admins are
+  unrestricted; all other roles may update/delete questions, sets, types and levels
+  **only when they created them**
 - **Solution-reveal action is callable directly** — `getQuestionSolutionAction` returns
   the SMILES to anyone who calls it; attempts are client-tracked. Accepted trade-off
   for a practice tool with eventual reveal (team decision)

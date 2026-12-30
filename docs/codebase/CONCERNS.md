@@ -7,7 +7,7 @@
 | Severity | Concern | Evidence | Impact | Suggested action |
 |----------|---------|----------|--------|------------------|
 | ~~high~~ **resolved** | ~~Answers exposed to clients~~ — answer checking now happens in a server action; the practice page strips `answer` from the client payload and an E2E test guards the regression | `src/actions/question.ts` (`checkQuestionAnswerAction`, `getQuestionSolutionAction`), `src/app/(public)/practice/[id]/page.tsx`, `e2e/smoke.spec.ts` | — | The solution-reveal action is still callable directly (client-tracked attempts, practice-only UX) — acceptable per team decision |
-| ~~high~~ **resolved** | ~~Server actions lack authorization~~ — every mutating action now runs `hasPermission()` (or returns Unauthorized), and db call modules are no longer `"use server"` endpoints | `src/actions/{question,set,level,questionTypes,organization}.ts`, removed `"use server"` headers in `src/server/db/calls/*` | — | Note: the matrix itself grants `questions.update/delete` to instructor/student as plain `true` — tighten `src/server/auth/permissions.ts` if questions should be creator-only |
+| ~~high~~ **resolved** | ~~Server actions lack authorization~~ — every mutating action now runs `hasPermission()` (or returns Unauthorized), and db call modules are no longer `"use server"` endpoints | `src/actions/{question,set,level,questionTypes,organization}.ts`, removed `"use server"` headers in `src/server/db/calls/*` | — | Matrix tightened per team decision: question update/delete are creator-only for orgAdmin/instructor/student; admins unrestricted |
 | med | `createUserOrganizationRole` silently no-ops if the role/org lookup misses — roles are provisioned by the database and sign-up flow (per team: no seed script; environments must have roles present) | `src/server/db/calls/auth.ts`, `drizzle/0000_flat_lady_vermin.sql` | New users get no org role in a fresh environment, breaking permission checks | [ASK USER resolved]: team confirmed roles come from the DB/sign-up; consider surfacing a warning log when the lookup misses |
 | med | `login.ts` imports Next.js internal module `next/dist/client/components/redirect-error` | `src/actions/login.ts` line 21 | Breaks silently on Next.js minor upgrades (it typechecks today on 16.5.3, but it is not public API) | Replace with Auth.js's own error typing or a try/catch on `NEXT_REDIRECT` digest |
 | med | Raw DB error messages are returned to clients in result `message` fields and shown in toasts | e.g. `src/server/db/calls/crud.ts` (`Error: ${errorMessage}`), `auth.ts` same pattern | Leaks schema/internal details to end users | Log full error server-side; return generic user-facing messages |
@@ -62,9 +62,9 @@
    E2E regression test guards the payload.
 2. ~~Enforce permission matrix in server actions?~~ **Resolved: implemented** in all
    mutating actions (`question`, `set`, `level`, `questionTypes`, `organization`);
-   `src/server/auth/permissions.ts` remains the source of truth. NOTE: the matrix
-   grants `questions.update/delete` to instructor/student as plain `true` — tighten it
-   there if questions should be creator-only like sets/types/levels.
+   `src/server/auth/permissions.ts` remains the source of truth. Follow-up (team
+   decision): question `update`/`delete` are now **creator-only** for
+   orgAdmin/instructor/student (matching sets/types/levels); admins stay unrestricted.
 3. ~~Hardcoded domains configurable?~~ **Resolved: implemented.** `env.APP_URL` (email
    links, default `https://chemistrypuzzles.ca`) and `env.NEXT_PUBLIC_INDIGO_URL`
    (Ketcher service, default `https://indigo.chemistrypuzzles.ca`).

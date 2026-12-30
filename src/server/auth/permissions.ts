@@ -70,8 +70,8 @@ const ROLES = {
     questions: {
       view: true,
       create: true,
-      update: true,
-      delete: true,
+      update: (user, question) => user.id === question.createdBy,
+      delete: (user, question) => user.id === question.createdBy,
     },
   },
   instructor: {
@@ -104,8 +104,8 @@ const ROLES = {
     questions: {
       view: true,
       create: true,
-      update: true,
-      delete: true,
+      update: (user, question) => user.id === question.createdBy,
+      delete: (user, question) => user.id === question.createdBy,
     },
   },
   student: {
@@ -138,8 +138,8 @@ const ROLES = {
     questions: {
       view: true,
       create: true,
-      update: true,
-      delete: true,
+      update: (user, question) => user.id === question.createdBy,
+      delete: (user, question) => user.id === question.createdBy,
     },
   },
 } as const satisfies RolesWithPermissions;

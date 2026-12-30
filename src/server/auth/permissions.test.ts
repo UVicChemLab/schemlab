@@ -83,25 +83,29 @@ describe("hasPermission", () => {
     expect(hasPermission(orgAdmin, "sets", "delete", otherSet)).toBe(false);
   });
 
-  it("allows instructors to update and delete any question (per current matrix)", () => {
-    // NOTE: the matrix grants questions.update/delete to instructor/student as
-    // plain `true` (unlike sets/types/levels which are creator-restricted).
-    // This test documents current behavior — tighten the matrix in
-    // src/server/auth/permissions.ts if questions should be creator-only.
+  it("restricts question update/delete to the creator for non-admin roles", () => {
     const instructor = makeUser("creator", [
       orgMember("ChemPuzz", Role.INSTRUCTOR),
     ]);
+    const student = makeUser("student-1", [orgMember("ChemPuzz", Role.STUDENT)]);
+    const ownQuestion = questionRow(1, "creator");
+    const othersQuestion = questionRow(2, "someone-else");
+
+    expect(hasPermission(instructor, "questions", "update", ownQuestion)).toBe(
+      true,
+    );
+    expect(hasPermission(instructor, "questions", "delete", ownQuestion)).toBe(
+      true,
+    );
     expect(
-      hasPermission(instructor, "questions", "update", questionRow(1, "creator")),
-    ).toBe(true);
+      hasPermission(instructor, "questions", "update", othersQuestion),
+    ).toBe(false);
     expect(
-      hasPermission(
-        instructor,
-        "questions",
-        "delete",
-        questionRow(1, "someone-else"),
-      ),
-    ).toBe(true);
+      hasPermission(instructor, "questions", "delete", othersQuestion),
+    ).toBe(false);
+    expect(hasPermission(student, "questions", "delete", othersQuestion)).toBe(
+      false,
+    );
   });
 
   it("restricts organization view to members for non-admin roles", () => {
