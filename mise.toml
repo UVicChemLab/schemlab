@@ -1,0 +1,53 @@
+[tools]
+# Runtime & package manager pins (single source of truth)
+bun = "1.5"
+node = "26" # active LTS — matches .nvmrc
+"github:Bhan1709/agent-launcher" = "0.4.0"
+
+[tasks.setup]
+description = "Install dependencies and prepare local env"
+run = """
+mise install
+cp -n .env.example .env || true
+bun install
+"""
+
+[tasks.dev]
+description = "Start the Next.js dev server"
+run = "bun run dev"
+
+[tasks.build]
+description = "Build for production"
+run = "bun run build"
+
+[tasks.start]
+description = "Start the production server"
+run = "bun run start"
+
+[tasks.lint]
+description = "Lint the codebase"
+run = "bun run lint"
+
+[tasks.typecheck]
+description = "Typecheck with tsc"
+run = "bun run typecheck"
+
+[tasks.db-up]
+description = "Start the local Postgres database (Docker)"
+run = "bash ./start-database.sh"
+
+[tasks.db-generate]
+description = "Generate Drizzle migrations"
+run = "bun run db:generate"
+
+[tasks.db-migrate]
+description = "Apply Drizzle migrations"
+run = "bun run db:migrate"
+
+[tasks.db-push]
+description = "Push schema to the database"
+run = "bun run db:push"
+
+[tasks.db-studio]
+description = "Open Drizzle Studio"
+run = "bun run db:studio"
