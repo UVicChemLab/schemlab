@@ -163,7 +163,7 @@ const RegisterForm = () => {
                           )}
                           disabled={isPending}
                         >
-                          {field.value || "Select Organization"}
+                          {field.value ?? "Select Organization"}
                           <ChevronsUpDown className="opacity-50" />
                         </Button>
                       </FormControl>

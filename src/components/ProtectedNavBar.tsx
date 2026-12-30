@@ -31,7 +31,6 @@ import { appName } from "~/lib/types";
 import type { Organization } from "~/server/db/schema";
 import { Memo, observer, useObservable } from "@legendapp/state/react";
 import { useProfile } from "~/components/profile-provider";
-import { DEFAULT_LOGIN_REDIRECT } from "~/lib/routes";
 import { Button } from "./ui/button";
 
 const font = Merriweather({
@@ -105,14 +104,14 @@ const ProtectedNavBar = function ({ userOrgs }: { userOrgs: Organization[] }) {
           <NavigationMenuList>
             <NavigationMenuItem>
               <Link
-                href={`${DEFAULT_LOGIN_REDIRECT}/home`}
+                href="/app/home"
                 legacyBehavior
                 passHref
               >
                 <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                   <div
                     className={
-                      pathname === `${DEFAULT_LOGIN_REDIRECT}/home`
+                      pathname === "/app/home"
                         ? "underline"
                         : "border-l"
                     }
@@ -130,7 +129,7 @@ const ProtectedNavBar = function ({ userOrgs }: { userOrgs: Organization[] }) {
                 <ul className="flex flex-col items-center justify-center">
                   <li className="w-full border-b">
                     <Link
-                      href={`${DEFAULT_LOGIN_REDIRECT}/manage#manage-orgs`}
+                      href="/app/manage#manage-orgs"
                       legacyBehavior
                       passHref
                     >
@@ -141,7 +140,7 @@ const ProtectedNavBar = function ({ userOrgs }: { userOrgs: Organization[] }) {
                   </li>
                   <li className="w-full border-b">
                     <Link
-                      href={`${DEFAULT_LOGIN_REDIRECT}/manage#manage-sets`}
+                      href="/app/manage#manage-sets"
                       legacyBehavior
                       passHref
                     >
@@ -152,7 +151,7 @@ const ProtectedNavBar = function ({ userOrgs }: { userOrgs: Organization[] }) {
                   </li>
                   <li className="w-full border-b">
                     <Link
-                      href={`${DEFAULT_LOGIN_REDIRECT}/manage#manage-qtypes`}
+                      href="/app/manage#manage-qtypes"
                       legacyBehavior
                       passHref
                     >
@@ -163,7 +162,7 @@ const ProtectedNavBar = function ({ userOrgs }: { userOrgs: Organization[] }) {
                   </li>
                   <li className="w-full border-b">
                     <Link
-                      href={`${DEFAULT_LOGIN_REDIRECT}/manage#manage-levels`}
+                      href="/app/manage#manage-levels"
                       legacyBehavior
                       passHref
                     >
@@ -174,7 +173,7 @@ const ProtectedNavBar = function ({ userOrgs }: { userOrgs: Organization[] }) {
                   </li>
                   <li className="w-full border-b">
                     <Link
-                      href={`${DEFAULT_LOGIN_REDIRECT}/manage#manage-questions`}
+                      href="/app/manage#manage-questions"
                       legacyBehavior
                       passHref
                     >

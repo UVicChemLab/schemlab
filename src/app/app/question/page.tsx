@@ -10,15 +10,10 @@ import {
   getQuestionById,
 } from "~/server/db/calls/crud";
 import type { Set, QuestionType, Level, Question } from "~/server/db/schema";
-import { ExtendedUser, Role } from "~/lib/types";
+import { Role } from "~/lib/types";
 import { getCurrentUser } from "~/actions/profile";
-import { env } from "~/env";
 
 type Params = Promise<{ question: string }>;
-
-export async function generateMetadata({ params }: { params: Params }) {
-  const { question } = await params;
-}
 
 const QuestionPage = async ({ searchParams }: { searchParams: Params }) => {
   const { question } = await searchParams;

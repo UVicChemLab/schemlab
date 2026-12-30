@@ -16,7 +16,7 @@ import {
   Redo,
   Code,
 } from "lucide-react";
-import React from "react";
+import type React from "react";
 import { type Editor } from "@tiptap/react";
 
 export type Groups = {

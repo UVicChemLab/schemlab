@@ -318,7 +318,7 @@ const QuestionCard = ({
               )}
             />
             <CardFooter className="flex justify-end gap-4">
-              <Button variant="outline" onClick={() => router.push("/home")}>
+              <Button variant="outline" onClick={() => router.push("/app/home")}>
                 Cancel
               </Button>
               <Button type="submit" name="saveQuestionForm">

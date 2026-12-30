@@ -8,7 +8,7 @@ interface LogoutButtonProps {
 
 export const LogoutButton = ({ children }: LogoutButtonProps) => {
   const onClick = () => {
-    signOut({ callbackUrl: "/home" }).catch((e) => console.log(e));
+    signOut({ callbackUrl: "/practice" }).catch((e) => console.log(e));
   };
 
   return (

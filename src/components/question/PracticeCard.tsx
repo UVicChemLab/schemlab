@@ -198,7 +198,7 @@ const PracticeCard = ({ question }: { question: Question }) => {
                 <CardFooter className="flex justify-end gap-4">
                   <Button
                     variant="outline"
-                    onClick={() => router.push("/home")}
+                    onClick={() => router.push("/practice")}
                   >
                     Cancel
                   </Button>

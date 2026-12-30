@@ -25,7 +25,7 @@ const QuestionGrid = ({ questions }: { questions: Question[] }) => {
         {questions.map((question) => (
           <Link
             key={question.id}
-            href={`/practiceQuestion?question=${question.id}`}
+            href={`/practice/${question.id}`}
           >
             <Card className="bg-muted/40 hover:bg-primary hover:text-primary-foreground flex aspect-square w-16 items-center justify-center rounded-xl text-base font-semibold shadow-sm transition-colors sm:w-20 sm:text-lg md:w-24 md:text-xl">
               <span>{question.number}</span>

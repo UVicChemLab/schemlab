@@ -1,6 +1,6 @@
 import NavBar from "~/components/NavBar";
 
-const HomeLayout = ({ children }: { children: React.ReactNode }) => {
+const PracticeLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div>
       <NavBar />
@@ -9,4 +9,4 @@ const HomeLayout = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-export default HomeLayout;
+export default PracticeLayout;

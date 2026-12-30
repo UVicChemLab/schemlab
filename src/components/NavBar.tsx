@@ -33,9 +33,9 @@ const NavBar = () => {
         <NavigationMenu>
           <NavigationMenuList>
             <NavigationMenuItem>
-              <Link href="/" legacyBehavior passHref>
+              <Link href="/practice" legacyBehavior passHref>
                 <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-                  <div className={pathname === "/home" ? "underline" : ""}>
+                  <div className={pathname === "/practice" ? "underline" : ""}>
                     Home
                   </div>
                 </NavigationMenuLink>

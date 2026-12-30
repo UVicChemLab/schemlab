@@ -6,6 +6,19 @@ await import("./src/env.js");
 
 /** @type {import('next').NextConfig} */
 const config = {
+  async redirects() {
+    return [
+      { source: "/home", destination: "/practice", permanent: true },
+      { source: "/practiceQuestion", destination: "/practice", permanent: true },
+      { source: "/chempuzz", destination: "/app/home", permanent: true },
+      {
+        source: "/chempuzz/user/profile",
+        destination: "/app/profile",
+        permanent: true,
+      },
+      { source: "/chempuzz/:path*", destination: "/app/:path*", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       {
