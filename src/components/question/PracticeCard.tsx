@@ -1,5 +1,7 @@
 "use client";
 
+
+import { toast } from "sonner";
 import React from "react";
 import type { Question } from "~/server/db/schema";
 import {
@@ -27,7 +29,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
-import { useToast } from "~/hooks/use-toast";
 import { Button } from "../ui/button";
 import type { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -36,13 +37,7 @@ import { AnswerSchema } from "~/lib/formSchemas";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import parse from "html-react-parser";
-import {
-  useObservable,
-  observer,
-  Memo,
-  useEffectOnce,
-} from "@legendapp/state/react";
-import Confetti from "react-confetti";
+import { useObservable, observer, Memo, useEffectOnce } from "@legendapp/state/react";
 import Image from "next/image";
 import type { Ketcher } from "ketcher-core";
 
@@ -61,8 +56,7 @@ const PracticeCard = ({ question }: { question: Question }) => {
   const wrongCount$ = useObservable<number>(0);
   const currentImage$ = useObservable("");
   const ketcher$ = useObservable<Ketcher | null>(null);
-  const { toast } = useToast();
-  const router = useRouter();
+    const router = useRouter();
 
   useEffectOnce(() => {
     const images = document.querySelectorAll(".enlargeable-image");
@@ -84,22 +78,17 @@ const PracticeCard = ({ question }: { question: Question }) => {
 
   function onSubmit(values: z.infer<typeof AnswerSchema>) {
     if (values.answer === question.answer) {
-      toast({
-        title: "Correct Answer!",
+      toast.success("Correct Answer!", {
         description: "You got it right!",
-        action: <Confetti numberOfPieces={150} opacity={0.7} />,
       });
     } else if (wrongCount$.get() >= 4) {
       ketcher$.get()?.editor.clear();
       void ketcher$.get()?.setMolecule(question.answer ?? "");
-      toast({
-        variant: "destructive",
-        title: "You have reached the maximum number of attempts!",
+      toast.error("You have reached the maximum number of attempts!", {
         description: "Check the solution in the Editor",
       });
     } else {
-      toast({
-        title: "Wrong Answer!",
+      toast.error("Wrong Answer!", {
         description: "Try Again!",
       });
     }

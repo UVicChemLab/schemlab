@@ -1,8 +1,9 @@
 "use client";
 
+
+import { toast } from "sonner";
 import React from "react";
 import ManageContainer from "../ui/manage-container";
-import { useToast } from "~/hooks/use-toast";
 import { useProfile } from "~/components/profile-provider";
 import { observer, Memo, useObservable } from "@legendapp/state/react";
 import {
@@ -29,8 +30,7 @@ const ManageType = ({
   userQuestionTypes: QuestionType[];
   userOrgs: Organization[];
 }) => {
-  const { toast } = useToast();
-  const user$ = useProfile();
+    const user$ = useProfile();
   const userQuestionTypes$ = useObservable<QuestionType[]>(userQuestionTypes);
   const userOrgs$ = useObservable<Organization[]>(userOrgs);
 
@@ -44,22 +44,13 @@ const ManageType = ({
             (type) => type.id === res.type?.id,
           );
           userQuestionTypes$[typeIdx]?.delete();
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
         } else {
-          toast({
-            title: res?.message || "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
   };
 

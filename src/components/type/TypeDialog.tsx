@@ -1,5 +1,7 @@
 "use client";
 
+
+import { toast } from "sonner";
 import React from "react";
 import {
   Dialog,
@@ -35,7 +37,6 @@ import { capitalize } from "~/lib/utils";
 import type { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useToast } from "../../hooks/use-toast";
 import { QuestionTypeSchema } from "~/lib/formSchemas";
 import type { QuestionType, Organization } from "~/server/db/schema";
 import { Visibility } from "~/lib/types";
@@ -56,8 +57,7 @@ const TypeDialog = ({
   userQuestionTypes$: Observable<QuestionType[]>;
   userOrgs$: Observable<Organization[]>;
 }) => {
-  const { toast } = useToast();
-  const qTypeForm = useForm<z.infer<typeof QuestionTypeSchema>>({
+    const qTypeForm = useForm<z.infer<typeof QuestionTypeSchema>>({
     resolver: zodResolver(QuestionTypeSchema),
     defaultValues: {
       id: qType?.id ?? 0,
@@ -91,22 +91,13 @@ const TypeDialog = ({
               userQuestionTypes$[qTypeIdx]?.set(res.type);
             }
           }
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
         } else {
-          toast({
-            title: res?.message ?? "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
     qTypeForm.reset();
   }

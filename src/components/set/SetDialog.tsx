@@ -1,5 +1,7 @@
 "use client";
 
+
+import { toast } from "sonner";
 import React from "react";
 import {
   Dialog,
@@ -35,7 +37,6 @@ import { capitalize } from "~/lib/utils";
 import type { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useToast } from "../../hooks/use-toast";
 import { SetSchema } from "~/lib/formSchemas";
 import { type Organization, type Set } from "~/server/db/schema";
 import { Visibility } from "~/lib/types";
@@ -56,8 +57,7 @@ const SetDialog = ({
   userSets$: Observable<Set[]>;
   userOrgs$: Observable<Organization[]>;
 }) => {
-  const { toast } = useToast();
-  const setForm = useForm<z.infer<typeof SetSchema>>({
+    const setForm = useForm<z.infer<typeof SetSchema>>({
     resolver: zodResolver(SetSchema),
     defaultValues: {
       id: set?.id ?? 0,
@@ -91,22 +91,13 @@ const SetDialog = ({
               userSets$[setIdx]?.set(res.set);
             }
           }
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
         } else {
-          toast({
-            title: res?.message ?? "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
     setForm.reset();
   }

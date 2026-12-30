@@ -1,5 +1,7 @@
 "use client";
 
+
+import { toast } from "sonner";
 import React from "react";
 import {
   Dialog,
@@ -27,7 +29,6 @@ import { capitalize } from "~/lib/utils";
 import type { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useToast } from "../../hooks/use-toast";
 import { OrganizationSchema } from "~/lib/formSchemas";
 import {
   createOrganizationAction,
@@ -61,18 +62,13 @@ const OrganizationDialog = ({
     },
   });
 
-  const { toast } = useToast();
-
-  function onSubmit(values: z.infer<typeof OrganizationSchema>) {
+    function onSubmit(values: z.infer<typeof OrganizationSchema>) {
     const orgAction =
       action === "create" ? createOrganizationAction : updateOrganizationAction;
     orgAction(values)
       .then((res) => {
         if (res?.success) {
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
           if (action === "create") {
             if (res.organization) {
               userOrganizations$.push(res.organization);
@@ -101,17 +97,11 @@ const OrganizationDialog = ({
             }
           }
         } else {
-          toast({
-            title: res?.message ?? "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
     organizationForm.reset();
   }

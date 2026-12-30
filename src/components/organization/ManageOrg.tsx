@@ -1,5 +1,7 @@
 "use client";
 
+
+import { toast } from "sonner";
 import React from "react";
 import {
   Card,
@@ -16,7 +18,6 @@ import { hasPermission } from "~/server/auth/permissions";
 import OrganizationDialog from "~/components/organization/OrganizationDialog";
 import { Button } from "~/components/ui/button";
 import { deleteOrganizationAction } from "~/actions/organization";
-import { useToast } from "~/hooks/use-toast";
 import { observer, Memo, useObservable } from "@legendapp/state/react";
 import ManageContainer from "../ui/manage-container";
 
@@ -27,8 +28,7 @@ const ManageOrg = ({
   id?: string;
   userOrgs: Organization[];
 }) => {
-  const { toast } = useToast();
-  const user$ = useProfile();
+    const user$ = useProfile();
   const userOrganizations$ = useObservable<Organization[]>(userOrgs);
 
   const deleteOrg = (orgId: number | undefined) => {
@@ -47,22 +47,13 @@ const ManageOrg = ({
               orgRole.organizationUniqueName === res.organization?.uniqueName,
           );
           user$.orgRoles[orgRoleIdx]?.delete();
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
         } else {
-          toast({
-            title: res?.message ?? "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
   };
 

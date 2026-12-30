@@ -3,7 +3,7 @@ import "~/styles/globals.css";
 import { GeistSans } from "geist/font/sans";
 import { type Metadata } from "next";
 import { ThemeProvider } from "~/components/theme-provider";
-import { Toaster } from "~/components/ui/toaster";
+import { Toaster } from "~/components/ui/sonner";
 import { ModeToggle } from "~/components/Mode-Toggle";
 import { SessionProvider } from "next-auth/react";
 import { auth } from "~/server/auth";

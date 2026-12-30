@@ -1,10 +1,11 @@
 "use client";
 
+
+import { toast } from "sonner";
 import React from "react";
 import type { Question, Level, Set, QuestionType } from "~/server/db/schema";
 import { QuestionSchema } from "~/lib/formSchemas";
 import { useObservable } from "@legendapp/state/react";
-import { useToast } from "../../hooks/use-toast";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -60,8 +61,7 @@ const QuestionCard = ({
   sets: Set[];
   qTypes: QuestionType[];
 }) => {
-  const { toast } = useToast();
-  const userSets$ = useObservable<Set[]>(sets);
+    const userSets$ = useObservable<Set[]>(sets);
   const userQTypes$ = useObservable<QuestionType[]>(qTypes);
   const userLevels$ = useObservable<Level[]>(levels);
   const ketcher$ = useObservable<Ketcher | null>(null);
@@ -87,22 +87,13 @@ const QuestionCard = ({
     questionAction(values, question?.id)
       .then((res) => {
         if (res?.success) {
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
         } else {
-          toast({
-            title: res?.message ?? "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
     questionForm.reset();
   }
