@@ -1,0 +1,371 @@
+
+=== DIRECTORY TREE (max depth 3, source files only) ===
+.bun-version
+.env
+.env.example
+.gitignore
+.nvmrc
+.vscode
+.vscode\launch.json
+AGENTS.md
+before-upgrade-deps.txt
+bun.lock
+components.json
+docs
+docs\codebase
+docs\codebase\.codebase-scan.txt
+drizzle
+drizzle\0000_flat_lady_vermin.sql
+drizzle\meta
+drizzle\meta\0000_snapshot.json
+drizzle\meta\_journal.json
+drizzle.config.ts
+eslint.config.mjs
+global.d.ts
+mise.local.toml
+mise.toml
+next-env.d.ts
+next.config.mjs
+opencode.json
+package.json
+PLAN.md
+postcss.config.mjs
+prettier.config.js
+public
+public\compound.png
+README.md
+src
+src\actions
+src\actions\level.ts
+src\actions\login.ts
+src\actions\logout.ts
+src\actions\new-password.ts
+src\actions\new-verification.ts
+src\actions\organization.ts
+src\actions\profile.ts
+src\actions\question.ts
+src\actions\questionTypes.ts
+src\actions\register.ts
+src\actions\reset.ts
+src\actions\set.ts
+src\app
+src\app\(public)
+src\app\(public)\api
+src\app\(public)\auth
+src\app\(public)\page.tsx
+src\app\(public)\practice
+src\app\app
+src\app\app\home
+src\app\app\layout.tsx
+src\app\app\manage
+src\app\app\page.tsx
+src\app\app\profile
+src\app\app\question
+src\app\error.tsx
+src\app\layout.tsx
+src\app\not-found.tsx
+src\components
+src\components\auth
+src\components\auth\back-button.tsx
+src\components\auth\card-wrapper.tsx
+src\components\auth\error-card.tsx
+src\components\auth\header.tsx
+src\components\auth\login-form.tsx
+src\components\auth\logout-button.tsx
+src\components\auth\new-password-form.tsx
+src\components\auth\new-verification-form.tsx
+src\components\auth\register-form.tsx
+src\components\auth\reset-form.tsx
+src\components\auth\social.tsx
+src\components\auth\user-button.tsx
+src\components\auth\user-info.tsx
+src\components\level
+src\components\level\LevelDialog.tsx
+src\components\level\ManageLevel.tsx
+src\components\manage
+src\components\manage\ManageTabs.tsx
+src\components\Mode-Toggle.tsx
+src\components\NavBar.tsx
+src\components\organization
+src\components\organization\ManageOrg.tsx
+src\components\organization\OrganizationDialog.tsx
+src\components\profile-provider.tsx
+src\components\ProtectedNavBar.tsx
+src\components\question
+src\components\question\ManageQuestion.tsx
+src\components\question\PracticeCard.tsx
+src\components\question\QuestionCard.tsx
+src\components\question\QuestionGrid.tsx
+src\components\set
+src\components\set\ManageSet.tsx
+src\components\set\SetDialog.tsx
+src\components\sketcher
+src\components\sketcher\editor.tsx
+src\components\text-editor
+src\components\text-editor\TextEditor.tsx
+src\components\text-editor\Toolbar.tsx
+src\components\theme-provider.tsx
+src\components\type
+src\components\type\ManageType.tsx
+src\components\type\TypeDialog.tsx
+src\components\ui
+src\components\ui\alert-dialog.tsx
+src\components\ui\alert.tsx
+src\components\ui\avatar.tsx
+src\components\ui\badge.tsx
+src\components\ui\button.tsx
+src\components\ui\card.tsx
+src\components\ui\command.tsx
+src\components\ui\dialog.tsx
+src\components\ui\dropdown-menu.tsx
+src\components\ui\form-error.tsx
+src\components\ui\form-success.tsx
+src\components\ui\form.tsx
+src\components\ui\input.tsx
+src\components\ui\label.tsx
+src\components\ui\manage-container.tsx
+src\components\ui\menubar.tsx
+src\components\ui\navigation-menu.tsx
+src\components\ui\popover.tsx
+src\components\ui\scroll-area.tsx
+src\components\ui\select.tsx
+src\components\ui\separator.tsx
+src\components\ui\sheet.tsx
+src\components\ui\skeleton.tsx
+src\components\ui\sonner.tsx
+src\components\ui\switch.tsx
+src\components\ui\table.tsx
+src\components\ui\textarea.tsx
+src\components\ui\toggle-group.tsx
+src\components\ui\toggle.tsx
+src\components\ui\ToggleButtonGroup.tsx
+src\components\UploadDropzone.tsx
+src\env.js
+src\hooks
+src\hooks\use-current-user.ts
+src\lib
+src\lib\formSchemas.ts
+src\lib\mail.ts
+src\lib\routes.ts
+src\lib\togglegroups.tsx
+src\lib\tokens.ts
+src\lib\types.ts
+src\lib\utils.ts
+src\proxy.ts
+src\server
+src\server\auth
+src\server\auth\config.ts
+src\server\auth\index.ts
+src\server\auth\permissions.ts
+src\server\db
+src\server\db\calls
+src\server\db\index.ts
+src\server\db\schema.ts
+src\server\uploadthing
+src\server\uploadthing\core.ts
+src\styles
+src\styles\globals.css
+start-database.sh
+tsconfig.json
+tsconfig.tsbuildinfo
+
+=== STACK DETECTION (manifest files) ===
+
+--- package.json ---
+{
+  "name": "schemlab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "next build",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "dev": "next dev",
+    "lint": "eslint .",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@auth/core": "^0.41.3",
+    "@auth/drizzle-adapter": "^1.11.3",
+    "@hookform/resolvers": "^7.1.0",
+    "@legendapp/state": "^2.1.15",
+    "@radix-ui/react-alert-dialog": "^1.1.4",
+    "@radix-ui/react-avatar": "^1.1.2",
+    "@radix-ui/react-dialog": "^1.1.4",
+    "@radix-ui/react-dropdown-menu": "^2.1.4",
+    "@radix-ui/react-icons": "^1.3.2",
+    "@radix-ui/react-label": "^2.1.1",
+    "@radix-ui/react-menubar": "^1.1.4",
+    "@radix-ui/react-navigation-menu": "^1.2.3",
+    "@radix-ui/react-popover": "^1.1.4",
+    "@radix-ui/react-scroll-area": "^1.2.2",
+    "@radix-ui/react-select": "^2.1.4",
+    "@radix-ui/react-separator": "^1.1.1",
+    "@radix-ui/react-slot": "^1.1.1",
+    "@radix-ui/react-switch": "^1.1.2",
+    "@radix-ui/react-toast": "^1.2.4",
+    "@radix-ui/react-toggle": "^1.1.1",
+    "@radix-ui/react-toggle-group": "^1.1.1",
+    "@t3-oss/env-nextjs": "^0.13.11",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-text-align": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@uploadthing/react": "^7.3.3",
+    "bcryptjs": "^3.0.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "cn": "^0.5.2",
+    "drizzle-orm": "^0.45.4",
+    "geist": "^1.10.0",
+    "html-react-parser": "^6.1.15",
+    "ketcher-core": "^3.21.0",
+    "ketcher-react": "^3.21.0",
+    "lucide-react": "^1.97.0",
+    "next": "^16.5.3",
+    "next-auth": "5.0.0-beta.32",
+    "next-themes": "^0.4.6",
+    "postgres": "^3.4.5",
+    "radix-ui": "^1.10.1",
+    "react": "^19.3.1",
+    "react-confetti": "^6.4.0",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.94.0",
+    "react-icons": "^5.4.0",
+    "react-spinners": "^0.15.0",
+    "resend": "^6.51.2",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "tiptap-extension-resize-image": "^1.5.1",
+    "tw-animate-css": "^1.5.0",
+    "uploadthing": "^7.7.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.1.15",
+    "@types/node": "^26.6.12",
+
+[TRUNCATED] Showing first 80 of 98 lines.
+
+=== ENTRY POINTS ===
+No common entry points found. Check 'main' or 'scripts.start' in manifest files above.
+
+=== LINTING AND FORMATTING CONFIG ===
+Found: eslint.config.mjs
+Found: prettier.config.js
+Found: tsconfig.json
+
+=== ENVIRONMENT VARIABLE TEMPLATES ===
+--- .env.example ---
+# Since the ".env" file is gitignored, you can use the ".env.example" file to
+# build a new ".env" file when you clone the repo. Keep this file up-to-date
+# when you add new variables to `.env`.
+
+# This file will be committed to version control, so make sure not to have any
+# secrets in it. If you are cloning this repo, create a copy of this file named
+# ".env" and populate it with your secrets.
+
+# When adding additional environment variables, the schema in "/src/env.js"
+# should be updated accordingly.
+
+# Drizzle
+DATABASE_URL="postgresql://postgres:password@localhost:5432/schemlab"
+
+# Example:
+# SERVERVAR="foo"
+# NEXT_PUBLIC_CLIENTVAR="bar"
+
+
+=== TODO / FIXME / HACK (production code only, test dirs excluded) ===
+None found.
+
+=== GIT RECENT COMMITS (last 20) ===
+198df8c chore: gitignore .vscode; remove from history via filter-repo
+8451750 feat: finalize modernization â€” README, plan status, public route fix
+1fc7de4 feat: UI/UX redesign â€” app shell, landing, dashboard, manage tabs, practice flow, auth, system pages
+463f6ed refactor: restructure routes with legacy redirects
+318a8ef feat: upgrade Drizzle 0.45, bcryptjs 3, Resend 6, and misc deps; drop unused packages
+d56fadc feat: upgrade editors to Tiptap 3 and Ketcher 3, Zod 4 validation stack
+33ef02c feat: Tailwind CSS 4 with CSS-first config and OKLCH design tokens
+03db8f5 feat: upgrade to Next 16, React 19.3, next-auth beta.32, ESLint 10 flat config
+0411f2e chore: mise toolchain (bun 1.5, node 26), text lockfile, lazy Resend client
+36cce78 Merge pull request #8 from UVicChemLab/dev
+55184a3 Improve Question Grid
+78af3f6 Merge pull request #7 from UVicChemLab/dev
+9ee9f11 Remove postcss build error
+9c7c2f9 Hides Buttons and Fixes Password Redirect
+8e54c54 Merge pull request #6 from UVicChemLab/dev
+e10519d Update packages
+c310d54 Update packages to latest
+f8f00d9 Merge pull request #5 from UVicChemLab/dev
+bc66c38 Resolve question update errors
+33c962c Merge pull request #4 from UVicChemLab/dev
+
+=== HIGH-CHURN FILES (last 90 days, top 20) ===
+   6 bun.lock
+   6 package.json
+   4 src/components/question/PracticeCard.tsx
+   3 PLAN.md
+   3 src/components/level/LevelDialog.tsx
+   3 src/components/organization/OrganizationDialog.tsx
+   3 src/components/question/QuestionCard.tsx
+   3 src/components/set/SetDialog.tsx
+   3 src/components/type/TypeDialog.tsx
+   2 .gitignore
+   2 src/proxy.ts
+   2 src/app/app/home/page.tsx
+   2 src/app/app/layout.tsx
+   2 src/app/app/manage/page.tsx
+   2 src/app/layout.tsx
+   2 src/components/NavBar.tsx
+   2 src/components/ProtectedNavBar.tsx
+   2 src/components/auth/logout-button.tsx
+   2 src/components/auth/user-button.tsx
+   2 src/components/question/QuestionGrid.tsx
+
+=== MONOREPO SIGNALS ===
+No monorepo signals detected.
+
+=== CODE METRICS ===
+Total files scanned: 154
+Total lines of code: 12299
+
+Files by language:
+  TypeScript/React: 94
+  TypeScript: 34
+  Other: 24
+  JavaScript: 2
+
+Top 10 largest files:
+tsconfig.tsbuildinfo: 608.9KB
+bun.lock: 274.0KB
+drizzle\meta\0000_snapshot.json: 30.5KB
+public\compound.png: 23.0KB
+src\server\db\calls\crud.ts: 15.9KB
+src\app\app\profile\page.tsx: 13.6KB
+src\components\question\QuestionCard.tsx: 12.0KB
+src\components\question\PracticeCard.tsx: 11.3KB
+drizzle\0000_flat_lady_vermin.sql: 10.6KB
+src\components\auth\register-form.tsx: 10.3KB
+
+=== CI/CD PIPELINES ===
+No CI/CD pipelines detected.
+
+=== CONTAINERS & ORCHESTRATION ===
+No containerization configs detected.
+
+=== SECURITY & COMPLIANCE ===
+No security configs detected.
+
+=== PERFORMANCE & TESTING ===
+No performance testing configs detected.
+
+=== SCAN COMPLETE ===
