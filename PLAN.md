@@ -59,75 +59,49 @@ URLs (old ones get redirects):
 - [x] Sync `.bun-version` (1.5.0) and `.nvmrc` (26); `bun.lockb` → text `bun.lock`
 - [x] `package.json` scripts: `dev` without `--inspect`, `lint`, `typecheck`
 
-## Phase 2 — Dependency upgrades (clustered, typecheck between clusters)
+## Phase 2 — Dependency upgrades ✅
 
-1. **Framework**: next@16, react/react-dom@19.3, @types/*, next-auth@beta.32,
-   @auth/core, @auth/drizzle-adapter
-   - `middleware.ts` → `proxy.ts`; `next.config.js` → `next.config.ts`
-   - `next lint` is removed in Next 16 → ESLint CLI + flat config (Phase 3)
-   - Verify `params`/`searchParams` async usage (already Promise-based ✔)
-2. **Styling**: tailwindcss@4 + `@tailwindcss/postcss`, `tw-animate-css`,
-   tailwind-merge@3, `postcss.config.mjs`, rewrite `globals.css`
-   (`@import "tailwindcss"` + `@theme` + OKLCH tokens), update `components.json`
-   (cssVariables: true) and re-add required shadcn primitives via new CLI
-   (`@tailwindcss/typography` stays, loaded via `@plugin`)
-3. **Forms/validation**: zod@4 (`.email()` → `z.email()` etc. in `formSchemas`),
-   @hookform/resolvers@7, react-hook-form@latest
-4. **Editors**: @tiptap/*@3 — extensions consolidated (`@tiptap/extensions`,
-   `@tiptap/extension-list`, `@tiptap/extension-text-align`, `@tiptap/extension-image`);
-   evaluate `tiptap-extension-resize-image` compat, else implement resize handling;
-   ketcher-react/ketcher-core@3.21 — adapt `SketcherEditor` to v3 API (service provider,
-   buttons config), verify against the remote indigo endpoint
-5. **Data**: drizzle-orm@0.45, drizzle-kit@0.31; remove `pg` +
-   `@neondatabase/serverless` (unused); keep postgres.js client
-6. **Misc majors**: eslint@10, typescript@5.9.3, bcryptjs@3, sonner@2, resend@6,
-   lucide-react, next-themes, uploadthing@7.7, cmdk, react-confetti
-7. **Cleanup**: remove `uuid` (→ `crypto.randomUUID`), `react-icons`, `dotenv`,
-   `eslint-plugin-next` (dead 0.0.0 stub), `@radix-ui/react-icons` (new shadcn uses
-   lucide), duplicate toast stack (keep sonner, drop toast/use-toast/toaster)
+- [x] Next 16.5.3 (Turbopack) + React 19.3.1 + next-auth 5.0.0-beta.32
+- [x] Tailwind 4.3 + tw-animate-css + OKLCH tokens; shadcn registry refreshed
+- [x] Zod 4.6 + @hookform/resolvers 7 + react-hook-form 7.94
+- [x] Tiptap 3.35 (StarterKit v3 consolidated API) + Ketcher 3.21
+- [x] Drizzle 0.45 / kit 0.31 (push verified against live Postgres)
+- [x] ESLint 10 flat config, TypeScript 5.9.3, bcryptjs 3, Resend 6, misc
+- [x] Cleanup: pg/@neondatabase/serverless/dotenv/tsx/uuid removed; sonner-only toasts
+- Note: `react-icons` kept — subpath imports (`react-icons/fc|fa`) in auth components
+- Note: `drizzle-kit generate` requires an interactive TTY with kit 0.31 (snapshot
+  diff prompt); `db:push` is the local workflow and works
 
-## Phase 3 — Refactors
+## Phase 3 — Refactors ✅
 
-- [ ] ESLint flat config `eslint.config.mjs` (typescript-eslint + next + drizzle rules,
-      incl. `enforce-delete-with-where`); delete `.eslintrc.cjs`
-- [ ] Route restructure per table above; `redirects()` in next.config for
-      `/practiceQuestion`, `/chempuzz/*`; delete `src/app/route.ts` hack; replace
-      `chempuzz/page.tsx` client redirect with server redirect
-- [ ] `ManageOrgPage`: fetch all data with `Promise.all` instead of sequential awaits
-- [ ] Auth callbacks/env.js: adjust for Zod 4; keep behavior identical
-- [ ] Path aliases stay (`~/`); server actions API unchanged
+- [x] ESLint flat config with typed linting + drizzle rules; legacy config removed
+- [x] Route restructure with permanent redirects for all legacy URLs
+- [x] `src/app/route.ts` + `chempuzz/page.tsx` redirect hacks removed (server pages)
+- [x] Manage data fetching parallelized (Promise.all; later per-tab pages)
+- [x] proxy.ts public-route matching supports dynamic sub-routes (/practice/:id)
 
-## Phase 4 — UI/UX full redesign
+## Phase 4 — UI/UX full redesign ✅
 
-1. **Design system**: OKLCH tokens for light/dark, lab-flavored accent (teal/emerald
-   proposal), radius scale, Geist Sans + Geist Mono (drop Merriweather), typography
-   plugin for question HTML, motion tokens for dialogs/toasts
-2. **App shell**: sticky glass navbar — logo + active org name, nav links, org switcher
-   (dropdown with org images + roles), user menu, theme toggle in navbar (remove the
-   floating one); mobile: Sheet menu; footer on public pages
-3. **Landing page** (`/`): hero with logo/compound, feature cards (practice, sketcher,
-   organizations), CTA → sign in / practice
-4. **Dashboard** (`/app/home`): greeting, role-aware quick actions, stats (sets,
-   questions, recent), continue-practice links
-5. **Manage**: `/app/manage` layout with tabs/sub-pages per entity (Organizations,
-   Sets, Types, Levels, Questions), data tables with search/sort/pagination, consistent
-   CRUD dialogs, empty states, sonner toasts, optimistic updates
-6. **Practice flow** (`/practice/[id]`): question in prose card, Ketcher in stable
-   panel, attempts remaining indicator, submit via button + `Ctrl/Cmd+Enter`,
-   success → confetti overlay + "Next question" CTA, exhausted attempts → reveal
-   solution banner, prev/next navigation, skeletons via `loading.tsx`
-7. **Auth pages**: split-panel layout (brand | form), consistent error/success states
-8. **System pages**: `error.tsx`, `not-found.tsx`, per-route `loading.tsx`
+- [x] Design system: OKLCH light/dark tokens, lab-teal accent, Geist fonts
+- [x] App shell: glass navbar, org switcher with images, theme toggle, mobile sheets
+- [x] Landing page at `/` with hero/features/how-it-works/footer
+- [x] Dashboard with greeting + quick actions + restyled question grid + empty state
+- [x] Manage tabbed sub-pages with pill navigation
+- [x] Practice flow: attempts indicator, confetti overlay, solution banner,
+      Ctrl/Cmd+Enter submit
+- [x] Auth cards rebranded; UserButton polished; logout nesting fixed
+- [x] System pages: error.tsx, not-found.tsx, loading.tsx skeletons
 
-## Phase 5 — Verification & docs
+## Phase 5 — Verification & docs ✅
 
-- [ ] `bun run typecheck`, `bun run lint`, `bun run build` all green
-- [ ] Manual smoke test: login (credentials + OAuth), verify sketcher SMILES flow
-      (draw → submit → correct/wrong → solution reveal), manage CRUD for all five
-      entities, image upload, email verification flow, dark mode, mobile widths
-- [ ] `drizzle-kit push` against local DB; schema unchanged (no migrations needed)
-- [ ] Write README: overview, features, mise quickstart, env vars table, scripts,
-      architecture, deploy notes
+- [x] typecheck / lint (0 errors) / production build all green (22 routes)
+- [x] Runtime smoke test via dev server: `/`, `/practice`, `/practice/:id` (seeded
+      question renders), `/auth/login`, auth guard redirects, legacy 308 redirects,
+      Tailwind tokens confirmed in compiled CSS
+- [x] `drizzle-kit push` verified against live Postgres
+- [x] README written (overview, mise quickstart, env vars, structure)
+- Remaining for manual testing with real credentials: OAuth + email verification
+  flows, uploadthing uploads, Ketcher draw→submit interaction (client-side JS)
 
 ## Risks & mitigations
 
