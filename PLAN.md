@@ -45,26 +45,19 @@ URLs (old ones get redirects):
 
 ---
 
-## Phase 0 — Safety net & hygiene
+## Phase 0 — Safety net & hygiene ✅
 
-- [ ] Branch `modernization` off current default
-- [ ] Add `mise.local.toml` / `mise.*.local.toml` to `.gitignore`; flag the NVIDIA key in
+- [x] Branch `modernization` off current default
+- [x] Add `mise.local.toml` / `mise.*.local.toml` to `.gitignore`; flag the NVIDIA key in
       `mise.local.toml` for rotation (it lived in a plaintext file)
-- [ ] Baseline check: `bun install`, `bun run build`, `tsc --noEmit` pass (with
-      `SKIP_ENV_VALIDATION=1` where needed) so we can attribute breakage to the upgrade
-- [ ] Note: no tests exist; we rely on typecheck + build + manual smoke tests
-      (documented at the end)
+- [x] Baseline check: `bun install`, `bun run build`, `tsc --noEmit` pass
+- [x] Note: no tests exist; we rely on typecheck + build + manual smoke tests
 
-## Phase 1 — Toolchain via mise
+## Phase 1 — Toolchain via mise ✅
 
-- [ ] `mise.toml`: `[tools] bun = "1.5"`, `node = "26"` (keep `agent-launcher` entry),
-      plus `[tasks]`: `dev`, `build`, `start`, `lint`, `typecheck`, `format`,
-      `db:generate|migrate|push|studio`, `setup` (install + env copy)
-- [ ] Sync `.bun-version` (1.5.0) and `.nvmrc` (26); delete `bun.lockb` → regenerate as
-      text `bun.lock`
-- [ ] `package.json` scripts: `dev` (drop `--inspect` or make optional), `lint: eslint .`,
-      add `typecheck: tsc --noEmit`
-- [ ] `start-database.sh` still works with Node 26 postgres image (keep)
+- [x] `mise.toml`: `[tools] bun = "1.5"`, `node = "26"` + `[tasks]` for dev/build/lint/typecheck/db:*
+- [x] Sync `.bun-version` (1.5.0) and `.nvmrc` (26); `bun.lockb` → text `bun.lock`
+- [x] `package.json` scripts: `dev` without `--inspect`, `lint`, `typecheck`
 
 ## Phase 2 — Dependency upgrades (clustered, typecheck between clusters)
 
