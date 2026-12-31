@@ -12,7 +12,8 @@ question banks behind them.
   attempt tracking, and solution reveal after five tries
 - **Organizations** - universities/labs manage their own question sets, levels
   and question types with role-based permissions (admin / org admin /
-  instructor / student)
+  instructor / student); sets, types, and levels can also be created without an
+  organization
 - **Rich question authoring** - questions written in a Tiptap rich-text editor
   with image upload support (UploadThing)
 - **Authentication** - email/password with verification, GitHub & Google OAuth,
@@ -51,7 +52,8 @@ mise run setup
 # Start the local Postgres database (Docker container)
 mise run db-up
 
-# Apply the schema
+# Apply the schema (existing/deployed DBs: apply SQL in drizzle/, e.g.
+# drizzle/0001_optional_organization.sql)
 mise run db-push
 
 # Optional: mirror production data into local dev (wipes local data!)

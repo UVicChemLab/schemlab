@@ -61,8 +61,11 @@
 
 ### 5) Testing Conventions
 
-- Test file naming/location rule: none - no tests exist in the repository
-- Mocking strategy norm: N/A (see TESTING.md)
+- Test file naming/location rule: co-located `*.test.ts` under `src/` (Vitest); E2E
+  specs as `e2e/*.spec.ts` (Playwright), sharing fixtures/helpers in
+  `e2e/fixtures.ts` and `e2e/helpers.ts`
+- Mocking strategy norm: `vi.mock` for the db-call layer and session lookup; E2E
+  fixtures create uniquely suffixed rows and clean up in teardown (see TESTING.md)
 - Coverage expectation: none configured
 
 ### 6) Evidence
