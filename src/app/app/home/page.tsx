@@ -1,4 +1,4 @@
-import { getAllQuestions } from "~/server/db/calls/crud";
+import { getQuestionSummaries } from "~/server/db/calls/crud";
 import { getCurrentUser } from "~/actions/profile";
 import QuestionGrid from "~/components/question/QuestionGrid";
 import { Button } from "~/components/ui/button";
@@ -8,7 +8,7 @@ import { FlaskConical, Settings2 } from "lucide-react";
 export default async function OrgHomePage() {
   const [user, userQuestions] = await Promise.all([
     getCurrentUser(),
-    getAllQuestions(),
+    getQuestionSummaries(),
   ]);
 
   const firstName = user?.name?.split(" ")[0];

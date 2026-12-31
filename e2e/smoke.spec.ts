@@ -24,12 +24,26 @@ test.describe("public pages", () => {
     await expect(page.getByRole("link", { name: "Start practicing" })).toBeVisible();
   });
 
-  test("practice grid lists questions", async ({ page }) => {
+  test("practice grid lists questions in order with informative cards", async ({
+    page,
+  }) => {
     await page.goto("/practice");
     await expect(page.getByText("Practice Questions")).toBeVisible();
-    await expect(
-      page.locator('a[href^="/practice/"]').first(),
-    ).toBeVisible();
+
+    const cards = page.locator('a[href^="/practice/"]');
+    await expect(cards.first()).toBeVisible();
+
+    const labels = await cards.evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("aria-label") ?? ""),
+    );
+    const numbers = labels.map((label) => Number(label.replace(/\D+/g, "")));
+    expect(numbers.length).toBeGreaterThan(0);
+    expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
+
+    // Cards show useful context beyond the question number.
+    const firstCardText = await cards.first().innerText();
+    expect(firstCardText).toMatch(/question/i);
+    expect(firstCardText.replace(/[\d\s]/g, "").length).toBeGreaterThan(0);
   });
 });
 

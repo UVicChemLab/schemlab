@@ -14,8 +14,12 @@ import {
   types,
   sets,
 } from "~/server/db/schema";
-import { eq } from "drizzle-orm";
-import { type Visibility, type QuestionTime } from "~/lib/types";
+import { asc, eq } from "drizzle-orm";
+import {
+  type QuestionSummary,
+  type Visibility,
+  type QuestionTime,
+} from "~/lib/types";
 
 /***********Question******* */
 
@@ -26,7 +30,47 @@ export const getQuestionById = async (id: number) => {
 };
 
 export const getAllQuestions = async () => {
-  return (await db.query.questions.findMany()) as Question[];
+  return (await db.query.questions.findMany({
+    orderBy: (questions, { asc }) => [
+      asc(questions.number),
+      asc(questions.id),
+    ],
+  })) as Question[];
+};
+
+const htmlToPreview = (html: string | null | undefined) =>
+  (html ?? "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * Question cards for practice/home grids, ordered by question number. Joins
+ * the display names and deliberately omits `answer` so solutions never end up
+ * in the client payload.
+ */
+export const getQuestionSummaries = async (): Promise<QuestionSummary[]> => {
+  const rows = await db
+    .select({
+      id: questions.id,
+      number: questions.number,
+      desc: questions.desc,
+      question: questions.question,
+      setName: sets.name,
+      typeName: types.name,
+      levelName: levels.name,
+    })
+    .from(questions)
+    .leftJoin(sets, eq(questions.setid, sets.id))
+    .leftJoin(types, eq(questions.typeid, types.id))
+    .leftJoin(levels, eq(questions.levelid, levels.id))
+    .orderBy(asc(questions.number), asc(questions.id));
+
+  return rows.map(({ question, ...row }) => ({
+    ...row,
+    desc: htmlToPreview(question) || row.desc,
+  }));
 };
 
 export const getSetById = async (id: number) => {

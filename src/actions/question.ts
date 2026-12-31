@@ -16,7 +16,12 @@ import { answersMatch } from "~/server/answer-matching";
 const UNAUTHORIZED = { success: false, message: "Unauthorized" } as const;
 
 function getQuestionDescription(question: string) {
-  return question.replace(/<\/?[^>]+(>|$)/g, "") + "...";
+  return (
+    question
+      .replace(/<\/?[^>]+(>|$)/g, " ")
+      .replace(/\s+/g, " ")
+      .trim() + "..."
+  );
 }
 
 export async function createQuestionAction(

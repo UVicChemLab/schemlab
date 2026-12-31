@@ -21,6 +21,16 @@ export type QuestionTime = {
  */
 export type PracticeQuestion = Omit<Question, "answer">;
 
+/** Safe question card data for list pages (never includes the answer). */
+export type QuestionSummary = {
+  id: number;
+  number: number;
+  desc: string | null;
+  setName: string | null;
+  typeName: string | null;
+  levelName: string | null;
+};
+
 export enum Role {
   ADMIN = "admin",
   ORGADMIN = "orgAdmin",
