@@ -1,5 +1,5 @@
 // Server-only module: imported by server components and actions.
-// Deliberately NOT marked "use server" — these helpers must not become
+// Deliberately NOT marked "use server" - these helpers must not become
 // network-callable endpoints (see docs/codebase/ARCHITECTURE.md).
 import { db } from "~/server/db";
 import {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Use this script to start a docker container for a local development database
 #
-# Reads DATABASE_URL from the environment — mise provides it from
+# Reads DATABASE_URL from the environment - mise provides it from
 # mise.local.toml when run as `mise run db-up`.
 
 DB_CONTAINER_NAME="schemlab-postgres"
@@ -38,7 +38,7 @@ fi
 
 if [ "$DB_PASSWORD" = "password" ]; then
   echo "NOTE: You are using the default database password from mise.local.toml."
-  echo "This is fine for local development only — do not reuse it elsewhere."
+  echo "This is fine for local development only - do not reuse it elsewhere."
 fi
 
 docker run -d \

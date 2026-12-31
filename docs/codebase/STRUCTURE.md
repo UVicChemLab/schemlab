@@ -7,12 +7,12 @@
 | Path | Purpose | Evidence |
 |------|---------|----------|
 | `src/app/` | Next.js App Router pages/layouts (the only routing layer) | `src/app/layout.tsx`, `src/app/(public)/`, `src/app/app/` |
-| `src/actions/` | Server actions (`"use server"`) — auth flows + CRUD entry points called from client components | `src/actions/login.ts`, `src/actions/question.ts` |
+| `src/actions/` | Server actions (`"use server"`) - auth flows + CRUD entry points called from client components | `src/actions/login.ts`, `src/actions/question.ts` |
 | `src/components/` | React components: app shell, feature components (auth, question, level, set, type, organization, manage, sketcher, text-editor) and shadcn/ui primitives (`ui/`) | directory listing |
 | `src/server/` | Server-only code: `auth/` (config, permissions), `db/` (Drizzle client, schema, query helpers), `uploadthing/` (file router) | directory listing |
 | `src/lib/` | Shared utilities: `formSchemas.ts` (Zod), `routes.ts` (route lists), `tokens.ts` (token generation), `mail.ts`, `types.ts` (Role/Visibility enums, permission types), `utils.ts` | directory listing |
 | `src/hooks/` | Client hooks (`use-current-user.ts`) | directory listing |
-| `src/styles/` | `globals.css` — Tailwind 4 CSS-first config, OKLCH design tokens | `src/styles/globals.css` |
+| `src/styles/` | `globals.css` - Tailwind 4 CSS-first config, OKLCH design tokens | `src/styles/globals.css` |
 | `drizzle/` + `drizzle.config.ts` | Generated migrations (one: `0000_flat_lady_vermin`) + kit config | `drizzle/meta/_journal.json` |
 | `e2e/` + `playwright.config.ts` | Playwright E2E smoke specs (auto-starts dev server) | `e2e/smoke.spec.ts` |
 | `vitest.config.ts` + `vitest.setup.ts` | Unit test runner config (alias `~` → `src`, dummy env seeding) | `vitest.config.ts` |
@@ -26,7 +26,7 @@
 
 - Main runtime entry: `next dev` / `next build` → root layout `src/app/layout.tsx`
   (ThemeProvider + SessionProvider + Toaster); pages under `src/app/**/page.tsx`
-- Edge entry: `src/proxy.ts` (Next 16 middleware) — auth guard for every matched request
+- Edge entry: `src/proxy.ts` (Next 16 middleware) - auth guard for every matched request
 - API routes (the only HTTP endpoints): `src/app/(public)/api/auth/[...nextauth]/route.ts`
   and `src/app/(public)/api/uploadthing/route.ts`
 - How entry is selected: `package.json` scripts (`dev`, `build`, `start`) run through mise tasks

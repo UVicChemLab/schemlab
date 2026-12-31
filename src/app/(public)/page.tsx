@@ -50,7 +50,7 @@ const steps = [
     icon: Timer,
     title: "Get instant feedback",
     description:
-      "Submit your structure and see whether it matches — learn from the solution after a few tries.",
+      "Submit your structure and see whether it matches - learn from the solution after a few tries.",
   },
 ];
 
@@ -82,7 +82,7 @@ export default async function LandingPage() {
             </h1>
             <p className="max-w-2xl text-balance text-lg text-muted-foreground">
               {appName} is an open-source platform where students sharpen their
-              chemistry skills by drawing real molecular structures — and
+              chemistry skills by drawing real molecular structures - and
               instructors build the question banks behind them.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -140,7 +140,7 @@ export default async function LandingPage() {
         </section>
       </main>
       <footer className="border-t py-8 text-center text-sm text-muted-foreground">
-        {appName} — an open-source interactive chemistry platform.
+        {appName} - an open-source interactive chemistry platform.
       </footer>
     </div>
   );

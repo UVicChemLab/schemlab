@@ -39,7 +39,7 @@ mise run lint         # eslint .
 ### 4) Mocking and Isolation Strategy
 
 - Main mocking approach: `vi.mock` module factories for the db call layer
-  (`~/server/db/calls/crud`) and session lookup (`~/actions/profile`) — actions under
+  (`~/server/db/calls/crud`) and session lookup (`~/actions/profile`) - actions under
   test are exercised with their real permission logic
 - Isolation: `beforeEach(vi.clearAllMocks)`; each test sets its own mock return values
 - E2E isolation: each Playwright test gets a unique run suffix (`uniqueSuffix()`);

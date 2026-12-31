@@ -4,10 +4,10 @@
 
 ### 1) Architectural Style
 
-- Primary style: **Next.js App Router full-stack** — server components + server
+- Primary style: **Next.js App Router full-stack** - server components + server
   actions organized in thin layers (routes → actions → db calls → Drizzle), with a
   reactive client layer using `@legendapp/state`
-- Why this classification: no REST/tRPC API layer exists — every mutation goes through
+- Why this classification: no REST/tRPC API layer exists - every mutation goes through
   `"use server"` exports (`src/actions/*.ts`, `src/server/db/calls/*.ts`) invoked
   directly from client components; routing/data-fetching lives in RSC pages
   (`src/app/**/page.tsx` are mostly `async` server components)
@@ -57,7 +57,7 @@ Browser → src/proxy.ts (auth guard: public/auth/api route classification)
 | `src/actions/**` | Zod validation, current-user lookup, flow orchestration (login 2FA/verification, register, CRUD actions) | Raw SQL | `src/actions/login.ts`, `src/actions/question.ts` |
 | `src/server/db/calls/**` | Per-entity CRUD returning result objects `{success, message, entity}` | Session/user context | `src/server/db/calls/crud.ts` |
 | `src/server/auth/**` | Providers, DrizzleAdapter, JWT/session callbacks enriching `orgRoles`/`currentOrgRole`; permission matrix + `hasPermission()` | Rendering | `src/server/auth/config.ts`, `src/server/auth/permissions.ts` |
-| `src/lib/tokens.ts`, `mail.ts` | Verification/password-reset/2FA token lifecycle; Resend emails (lazy client) | — | `src/lib/tokens.ts`, `src/lib/mail.ts` |
+| `src/lib/tokens.ts`, `mail.ts` | Verification/password-reset/2FA token lifecycle; Resend emails (lazy client) | - | `src/lib/tokens.ts`, `src/lib/mail.ts` |
 | `src/components/**` | UI + client state (legendapp observables), calls actions | SQL, secret access | `src/components/ProtectedNavBar.tsx`, `src/components/profile-provider.tsx` |
 
 ### 4) Reused Patterns
@@ -75,19 +75,19 @@ Browser → src/proxy.ts (auth guard: public/auth/api route classification)
 
 ### 5) Known Architectural Risks
 
-- **Server actions are the only authorization boundary and are covered by unit tests** —
+- **Server actions are the only authorization boundary and are covered by unit tests** -
   every mutating action checks `getCurrentUser()` + `hasPermission()`; db call modules
   are plain server modules (not `"use server"` endpoints). Matrix semantics: admins are
   unrestricted; instructor/student may update/delete questions, sets, types and levels
   **only when they created them**; **orgAdmins manage any content within organizations
-  they administer** — rows carry `organizationId` (questions denormalize it from their
+  they administer** - rows carry `organizationId` (questions denormalize it from their
   set), and `OrgRole` in the JWT carries `organizationId` so `isOrgAdminOf()` works
   client- and server-side
-- **Solution-reveal action is callable directly** — `getQuestionSolutionAction` returns
+- **Solution-reveal action is callable directly** - `getQuestionSolutionAction` returns
   the SMILES to anyone who calls it; attempts are client-tracked. Accepted trade-off
   for a practice tool with eventual reveal (team decision)
 - **`login.ts` imports Next.js internals** (`next/dist/client/components/redirect-error`)
-  — brittle across Next upgrades
+  - brittle across Next upgrades
 - **`src/app/route.ts`-style root redirects removed**, but `redirect()` inside
   server actions (login/logout flows) rely on Next redirect semantics via try/finally
 

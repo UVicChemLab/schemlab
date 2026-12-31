@@ -11,7 +11,7 @@ export default function NotFound() {
       <div>
         <h1 className="text-4xl font-bold tracking-tight">404</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          This page doesn&apos;t exist — but plenty of chemistry puzzles do.
+          This page doesn&apos;t exist - but plenty of chemistry puzzles do.
         </p>
       </div>
       <div className="flex gap-2">

@@ -107,7 +107,7 @@ export const profile = async (values: z.infer<typeof ProfileSchema>) => {
       );
 
       // Store the new address immediately (unverified) so the verification
-      // link — whose identifier is the new email — resolves to this user.
+      // link - whose identifier is the new email - resolves to this user.
       await setPendingUserEmail(user.id, values.email!);
     }
 

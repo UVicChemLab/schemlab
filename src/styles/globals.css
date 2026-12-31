@@ -6,7 +6,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * ChemPuzz design tokens — lab-flavored teal accent, cool neutrals.
+ * ChemPuzz design tokens - lab-flavored teal accent, cool neutrals.
  * Light and dark palettes are defined with OKLCH; @theme maps them to
  * Tailwind utilities (bg-background, text-foreground, ...).
  */

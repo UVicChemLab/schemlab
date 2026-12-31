@@ -17,7 +17,7 @@ const conn = globalForDb.conn ?? postgres(env.DATABASE_URL, {
   // named prepared statements. Disabling them works everywhere (local
   // postgres included) at a negligible cost.
   prepare: false,
-  // Serverless deploys spawn many instances — keep each instance's pool small.
+  // Serverless deploys spawn many instances - keep each instance's pool small.
   max: 5,
   idle_timeout: 20,
   connect_timeout: 10,

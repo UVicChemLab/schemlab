@@ -114,7 +114,7 @@ export async function checkQuestionAnswerAction(
 /**
  * Returns the stored solution for the solution-reveal flow. Intentionally
  * reachable only after the client has exhausted its attempts (client-tracked,
- * practice-only UX — see docs/codebase/CONCERNS.md).
+ * practice-only UX - see docs/codebase/CONCERNS.md).
  */
 export async function getQuestionSolutionAction(questionId: number) {
   const question = await getQuestionById(questionId);

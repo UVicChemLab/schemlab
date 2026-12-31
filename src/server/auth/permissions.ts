@@ -7,7 +7,7 @@ import {
 
 /**
  * True when the user holds the orgAdmin role in the organization that owns a
- * row. `organizationId` may be null (legacy rows / sign-up placeholder) —
+ * row. `organizationId` may be null (legacy rows / sign-up placeholder) -
  * org-scoped management never applies to those.
  */
 export function isOrgAdminOf(
