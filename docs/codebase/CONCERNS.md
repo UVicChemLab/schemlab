@@ -10,6 +10,7 @@
 | ~~high~~ **resolved** | ~~Server actions lack authorization~~ — every mutating action now runs `hasPermission()` (or returns Unauthorized), and db call modules are no longer `"use server"` endpoints | `src/actions/{question,set,level,questionTypes,organization}.ts`, removed `"use server"` headers in `src/server/db/calls/*` | — | Matrix semantics per team decisions: question update/delete are creator-only for instructor/student; **orgAdmins can manage (update/delete) any content within organizations they administer** (org rows carry `organizationId`; questions denormalize it from their set — nullable column, backfill existing DBs with `UPDATE question SET organization_id = (SELECT organization_id FROM "set" s WHERE s.set_id = question.set_id) WHERE organization_id IS NULL` after `db:push`) |
 | med | `createUserOrganizationRole` silently no-ops if the role/org lookup misses — roles are provisioned by the database and sign-up flow (per team: no seed script; environments must have roles present) | `src/server/db/calls/auth.ts`, `drizzle/0000_flat_lady_vermin.sql` | New users get no org role in a fresh environment, breaking permission checks | [ASK USER resolved]: team confirmed roles come from the DB/sign-up; consider surfacing a warning log when the lookup misses |
 | med | `login.ts` imports Next.js internal module `next/dist/client/components/redirect-error` | `src/actions/login.ts` line 21 | Breaks silently on Next.js minor upgrades (it typechecks today on 16.5.3, but it is not public API) | Replace with Auth.js's own error typing or a try/catch on `NEXT_REDIRECT` digest |
+| low | No CI workflow runs the unit/E2E suites | `.github/` absent; see `docs/codebase/TESTING.md` | Regressions are caught only locally; E2E needs the local Docker Postgres with provisioned roles and seeded data | Add CI with Postgres service + role seeding, run `mise run test`, `typecheck`, `lint` and Playwright |
 | med | Raw DB error messages are returned to clients in result `message` fields and shown in toasts | e.g. `src/server/db/calls/crud.ts` (`Error: ${errorMessage}`), `auth.ts` same pattern | Leaks schema/internal details to end users | Log full error server-side; return generic user-facing messages |
 | low | The `answers` table is dead schema — answers live inline on `questions.answer` (SMILES). The commented-out `answerid` FK on `questions` shows answers were once separate rows; the design was abandoned | `src/server/db/schema.ts` (lines 212–214 commented FK, table at 317), no db-call helper touches it | Confusion only; no data written to it | Drop the table in a future migration if no feature needs it |
 
@@ -19,7 +20,7 @@
 |-----------|---------------|-------|-----------------|---------------|
 | Mixed file-naming conventions (kebab vs Pascal vs `Mode-Toggle` style) | Accumulated history + shadcn CLI generations | `src/components/**` | Friction when locating files; inconsistent new-file choices | Adopt kebab-case (shadcn current style) in one sweep |
 | shadcn CLI-generated components use different import sources (`cn` package, `radix-ui` monolith) than the rest of the codebase (`~/lib/utils`, `@radix-ui/react-*`) | `shadcn add` pulled the new registry's default deps | `src/components/ui/sheet.tsx`, `skeleton.tsx`, `alert.tsx` | Two competing conventions for primitives; extra deps (`cn`, `radix-ui`) exist only for 3 files | Re-point the 3 files to `~/lib/utils` + scoped packages and drop `cn`/`radix-ui` deps, or migrate all primitives to the new registry intentionally |
-| Unused schema + dead code: `answer` table, `getUserCount` (no callers), unused UI primitives (`menubar`, `navigation-menu` after navbar rewrite), `components/auth/user-info.tsx` | Feature evolution left originals behind | `src/server/db/schema.ts`, `src/server/db/calls/auth.ts`, `src/components/ui/menubar.tsx`, `src/components/ui/navigation-menu.tsx`, `src/components/auth/user-info.tsx` | Confuses contributors; lint warnings (21 currently) | Delete dead exports/tables (table drop needs a migration). Note: `toggle-group`/`ToggleButtonGroup`/`togglegroups` are NOT dead — used by the text-editor Toolbar |
+| Unused schema + dead code: `answer` table, `getUserCount` (no callers), unused UI primitives (`menubar`, `navigation-menu` after navbar rewrite), `components/auth/user-info.tsx` | Feature evolution left originals behind | `src/server/db/schema.ts`, `src/server/db/calls/auth.ts`, `src/components/ui/menubar.tsx`, `src/components/ui/navigation-menu.tsx`, `src/components/auth/user-info.tsx` | Confuses contributors; lint warnings (8 currently) | Delete dead exports/tables (table drop needs a migration). Note: `toggle-group`/`ToggleButtonGroup`/`togglegroups` are NOT dead — used by the text-editor Toolbar |
 | `before-upgrade-deps.txt` stale artifact from a pre-modernization upgrade | Kept as reference during dependency work | repo root | Noise | Delete (or commit under `docs/` if wanted as history) |
 | README claims "open source" but no LICENSE file exists | License never added | `README.md` ("License" section), no `LICENSE*` in root | "Open source" is not legally meaningful without a license; contributors have no terms | Add a LICENSE (e.g. MIT) matching the intent in the README |
 | `drizzle-kit` 0.31 prompts interactively: `generate` (snapshot diff) and `push` (phantom drift — e.g. it wants to re-add `level_level_name_organization_id_unique`, which verifiably exists in the DB; its own message notes the statement would fail) | Kit version upgraded during modernization | `drizzle/meta/`, `drizzle.config.ts` | Schema ops can't run in non-interactive CI; a careless "yes" on the push prompt could truncate a table | Run db tasks in an interactive terminal and answer prompts carefully; verify real drift with `psql` before accepting; consider pinning a kit version without the bug |
@@ -29,9 +30,9 @@
 
 | Risk | OWASP category (if applicable) | Evidence | Current mitigation | Gap |
 |------|--------------------------------|----------|--------------------|-----|
-| Answers shipped to client (see Top Risks) | A01 Broken Access Control (info exposure) | `PracticeCard.tsx`, public route config | None | Server-side checking |
-| Missing server-side authorization on actions | A01 Broken Access Control | `src/actions/question.ts` | UI-level `hasPermission` gating only | Enforce in actions |
-| Unseeded roles → authz decisions on empty data | A01 | `drizzle/0000_*.sql`, `auth.ts` | None found | Seed script |
+| ~~Answers shipped to client~~ resolved | A01 Broken Access Control (info exposure) | `src/actions/question.ts`, `src/app/(public)/practice/[id]/page.tsx` | Server-side checking; answer stripped from practice payload; E2E payload regression test | Reveal action remains directly callable by design |
+| ~~Missing server-side authorization on actions~~ resolved | A01 Broken Access Control | `src/actions/{question,set,level,questionTypes,organization}.ts` | Every mutating action calls `hasPermission()`; `getCurrentUser()` re-reads org roles from DB so newly joined/created orgs apply immediately | Keep new actions on the same pattern |
+| Unseeded roles → authz decisions on empty data | A01 | `drizzle/0000_*.sql`, `auth.ts` | None found | Seed script (environments currently provision roles manually) |
 | Raw error text to UI | A05 Security Misconfiguration (info disclosure) | `crud.ts`/`auth.ts` message strings | None | Sanitize messages |
 | bcrypt cost 10, password policy via Zod (8–20 chars, classes) | A07 Auth Failures (minor) | `src/actions/register.ts`, `src/lib/formSchemas.ts` | Works; hashing present | Consider cost 12+ and rate limiting on login |
 | No rate limiting on login/reset/verification actions | A07 | `src/actions/login.ts`, `reset.ts` | None | Add throttling (e.g. middleware or action-level counters) |
@@ -51,7 +52,8 @@
 | Area | Why fragile | Churn signal | Safe change strategy |
 |------|-------------|--------------|----------------------|
 | `src/components/question/PracticeCard.tsx` | Core UX, mixes Ketcher interop, legendapp observables, confetti/window listeners | 4 changes in 90 days (top source-file churn in scan) | Keep answer-checking refactor isolated; add tests before touching |
-| CRUD dialogs (`SetDialog`, `TypeDialog`, `LevelDialog`, `OrganizationDialog`, `QuestionCard`) | Repetitive form+action+toast pattern; zod default()/resolver typing subtleties | 3 changes each in 90 days | Extract a shared form-dialog factory if touched again |
+| CRUD dialogs (`SetDialog`, `TypeDialog`, `LevelDialog`, `OrganizationDialog`, `QuestionCard`) | Repetitive form+action+toast pattern; zod default()/resolver typing subtleties. Update dialogs must carry immutable ids/unique names in the submitted payload because disabled/hidden fields are omitted by react-hook-form; dialogs now close only after a successful action | 3 changes each in 90 days | Extract a shared form-dialog factory if touched again |
+| `src/components/sketcher/editor.tsx` | Ketcher reinitializes its structure service whenever `structServiceProvider` identity changes, aborting in-flight `getSmiles()` calls. The provider and hidden-buttons config are memoized per editor mount | 2 changes in 90 days | Keep provider/config stable across renders; E2E question-editor specs guard create/update |
 | `package.json` / `bun.lock` | Dependency modernization just landed | 6 changes each in 90 days | Prefer `mise exec -- bun add` with explicit versions; typecheck+build after each cluster |
 | `src/server/auth/config.ts` + `src/proxy.ts` | Auth-critical, beta dependency (next-auth beta.32) | 2 changes each | Change only with a manual auth smoke test (credentials + one OAuth provider) |
 
@@ -78,8 +80,9 @@
    leftover schema from an abandoned design (see commented-out `answerid` FK on
    `questions`); answers live inline on `questions.answer` as SMILES strings. Table
    kept; drop in a future migration if unwanted.
-6. ~~Add test coverage?~~ **Resolved: implemented.** Vitest (35 unit/action tests) +
-   Playwright E2E smoke (9 specs) — see `docs/codebase/TESTING.md`.
+6. ~~Add test coverage?~~ **Resolved: implemented.** Vitest (50 unit/action tests) +
+   Playwright E2E (29 specs: smoke, account lifecycle for all roles, permission
+   matrix, manage CRUD, question editor) — see `docs/codebase/TESTING.md`.
 
 ### 7) Evidence
 
