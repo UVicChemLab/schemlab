@@ -26,7 +26,7 @@ export const createSetAction = async (
 
   return createSet(
     values.name,
-    parseInt(values.organization),
+    values.organization ? parseInt(values.organization) : undefined,
     values.visibility,
     user.id,
     values.desc,

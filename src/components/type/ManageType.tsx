@@ -69,12 +69,10 @@ const ManageType = ({
                   </CardHeader>
                   <CardContent>
                     <p>
-                      {
-                        userOrgs$
-                          .get()
-                          .find((org) => org.id === qType.organizationId)
-                          ?.uniqueName
-                      }
+                      {userOrgs$
+                        .get()
+                        .find((org) => org.id === qType.organizationId)
+                        ?.uniqueName ?? "No organization"}
                     </p>
                   </CardContent>
                   <CardFooter>

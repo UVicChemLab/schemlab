@@ -309,7 +309,7 @@ export const getSetsByOrgId = async (orgId: number) => {
 
 export const createSet = async (
   name: string,
-  organizationId: number,
+  organizationId: number | undefined,
   visibility: Visibility,
   userId: string,
   desc?: string,
@@ -322,7 +322,7 @@ export const createSet = async (
         name,
         desc,
         time,
-        organizationId,
+        organizationId: organizationId ?? null,
         visibility,
         createdBy: userId,
       })
@@ -336,8 +336,13 @@ export const createSet = async (
       };
     } else {
       const setExist = await db.query.sets.findFirst({
-        where: (sets, { eq, and }) =>
-          and(eq(sets.organizationId, organizationId), eq(sets.name, name)),
+        where: (sets, { eq, and, isNull }) =>
+          and(
+            eq(sets.name, name),
+            organizationId == null
+              ? isNull(sets.organizationId)
+              : eq(sets.organizationId, organizationId),
+          ),
       });
 
       if (setExist) {
@@ -355,8 +360,13 @@ export const createSet = async (
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
     const setExist = await db.query.sets.findFirst({
-      where: (sets, { eq, and }) =>
-        and(eq(sets.organizationId, organizationId), eq(sets.name, name)),
+      where: (sets, { eq, and, isNull }) =>
+        and(
+          eq(sets.name, name),
+          organizationId == null
+            ? isNull(sets.organizationId)
+            : eq(sets.organizationId, organizationId),
+        ),
     });
 
     if (setExist) {
@@ -455,7 +465,7 @@ export const getAllTypesForUser = async (userId: string) => {
 
 export const createType = async (
   name: string,
-  organizationId: number,
+  organizationId: number | undefined,
   visibility: Visibility,
   userId: string,
   desc?: string,
@@ -466,7 +476,7 @@ export const createType = async (
       .values({
         name,
         desc,
-        organizationId,
+        organizationId: organizationId ?? null,
         visibility,
         createdBy: userId,
       })
@@ -480,8 +490,13 @@ export const createType = async (
       };
     } else {
       const typeExist = await db.query.types.findFirst({
-        where: (types, { eq, and }) =>
-          and(eq(types.organizationId, organizationId), eq(types.name, name)),
+        where: (types, { eq, and, isNull }) =>
+          and(
+            eq(types.name, name),
+            organizationId == null
+              ? isNull(types.organizationId)
+              : eq(types.organizationId, organizationId),
+          ),
       });
 
       if (typeExist) {
@@ -499,8 +514,13 @@ export const createType = async (
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
     const typeExist = await db.query.types.findFirst({
-      where: (types, { eq, and }) =>
-        and(eq(types.organizationId, organizationId), eq(types.name, name)),
+      where: (types, { eq, and, isNull }) =>
+        and(
+          eq(types.name, name),
+          organizationId == null
+            ? isNull(types.organizationId)
+            : eq(types.organizationId, organizationId),
+        ),
     });
 
     if (typeExist) {
@@ -598,7 +618,7 @@ export const getAllLevelsForUser = async (userId: string) => {
 
 export const createLevel = async (
   name: string,
-  organizationId: number,
+  organizationId: number | undefined,
   visibility: Visibility,
   userId: string,
   desc?: string,
@@ -609,7 +629,7 @@ export const createLevel = async (
       .values({
         name,
         desc,
-        organizationId,
+        organizationId: organizationId ?? null,
         visibility,
         createdBy: userId,
       })
@@ -623,8 +643,13 @@ export const createLevel = async (
       };
     } else {
       const levelExist = await db.query.levels.findFirst({
-        where: (levels, { eq, and }) =>
-          and(eq(levels.organizationId, organizationId), eq(levels.name, name)),
+        where: (levels, { eq, and, isNull }) =>
+          and(
+            eq(levels.name, name),
+            organizationId == null
+              ? isNull(levels.organizationId)
+              : eq(levels.organizationId, organizationId),
+          ),
       });
 
       if (levelExist) {
@@ -642,8 +667,13 @@ export const createLevel = async (
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
     const levelExist = await db.query.levels.findFirst({
-      where: (levels, { eq, and }) =>
-        and(eq(levels.organizationId, organizationId), eq(levels.name, name)),
+      where: (levels, { eq, and, isNull }) =>
+        and(
+          eq(levels.name, name),
+          organizationId == null
+            ? isNull(levels.organizationId)
+            : eq(levels.organizationId, organizationId),
+        ),
     });
 
     if (levelExist) {

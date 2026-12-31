@@ -67,12 +67,10 @@ const ManageSet = ({
                   </CardHeader>
                   <CardContent>
                     <p>
-                      {
-                        userOrgs$
-                          .get()
-                          .find((org) => org.id === set.organizationId)
-                          ?.uniqueName
-                      }
+                      {userOrgs$
+                        .get()
+                        .find((org) => org.id === set.organizationId)
+                        ?.uniqueName ?? "No organization"}
                     </p>
                   </CardContent>
                   <CardFooter>

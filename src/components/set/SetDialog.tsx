@@ -80,11 +80,9 @@ const SetDialog = ({
         ? {
             ...values,
             id: set.id ?? values.id,
-            organization:
-              values.organization ||
-              (set.organizationId != null
-                ? set.organizationId.toString()
-                : ""),
+            organization: values.organization?.length
+              ? values.organization
+              : (set.organizationId?.toString() ?? ""),
           }
         : values;
     setAction(payload)
@@ -221,8 +219,17 @@ const SetDialog = ({
                 name="organization"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Organization</FormLabel>
-                    <Select onValueChange={field.onChange}>
+                    <FormLabel className="flex flex-row items-center justify-start gap-2">
+                      Organization
+                      <div className="text-sm text-zinc-500 dark:text-zinc-400">
+                        (optional)
+                      </div>
+                    </FormLabel>
+                    <Select
+                      onValueChange={(value) =>
+                        field.onChange(value === "none" ? "" : value)
+                      }
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue
@@ -230,14 +237,14 @@ const SetDialog = ({
                               userOrgs$
                                 .peek()
                                 .find((org) => org.id === set?.organizationId)
-                                ?.uniqueName.toString() ??
-                              "Select an Organization"
+                                ?.uniqueName.toString() ?? "No organization"
                             }
                           />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         <SelectGroup>
+                          <SelectItem value="none">No organization</SelectItem>
                           {userOrgs$.get().map((org) => (
                             <SelectItem
                               key={org.id}

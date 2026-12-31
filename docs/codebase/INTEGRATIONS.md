@@ -17,7 +17,7 @@
 
 | Store | Role | Access layer | Key risk | Evidence |
 |-------|------|--------------|----------|----------|
-| PostgreSQL (docker container locally; Neon in deployed envs) | System of record | Drizzle ORM over postgres.js, single cached connection (pool sized for serverless, `prepare: false` for the Neon transaction-mode pooler) | Connection string in `mise.local.toml` / Vercel env — use Neon's pooled connection string; no migrations beyond initial schema (`drizzle/0000_flat_lady_vermin`) | `src/server/db/index.ts`, `drizzle/meta/_journal.json` |
+| PostgreSQL (docker container locally; Neon in deployed envs) | System of record | Drizzle ORM over postgres.js, single cached connection (pool sized for serverless, `prepare: false` for the Neon transaction-mode pooler) | Connection string in `mise.local.toml` / Vercel env — use Neon's pooled connection string; local schema changes go through `db:push`, and deployed databases must have `drizzle/0001_optional_organization.sql` applied (adds/backfills `question.organization_id`, makes `organization_id` nullable on set/type/level). Older initial schema lives in `drizzle/0000_flat_lady_vermin.sql` | `src/server/db/index.ts`, `drizzle/`, `drizzle/meta/_journal.json` |
 
 Schema notes (verifiable from `src/server/db/schema.ts`): Auth.js tables (`user`,
 `account`, `verificationToken`, `authenticator`) plus domain tables (`organization`,

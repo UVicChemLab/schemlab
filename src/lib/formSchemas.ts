@@ -125,9 +125,8 @@ export const SetSchema = z.object({
     seconds: z.number().default(0),
   }),
   visibility: z.enum(Visibility).default(Visibility.PUBLIC),
-  organization: z.string().min(1, {
-    message: "Organization is required",
-  }),
+  // Optional: users without an organization can still create sets.
+  organization: z.string().optional(),
 });
 
 export const QuestionTypeSchema = z.object({
@@ -137,9 +136,8 @@ export const QuestionTypeSchema = z.object({
   }),
   desc: z.optional(z.string()),
   visibility: z.enum(Visibility).default(Visibility.PUBLIC),
-  organization: z.string().min(1, {
-    message: "Organization is required",
-  }),
+  // Optional: users without an organization can still create types.
+  organization: z.string().optional(),
 });
 
 export const LevelSchema = z.object({
@@ -149,9 +147,8 @@ export const LevelSchema = z.object({
   }),
   desc: z.optional(z.string()),
   visibility: z.enum(Visibility).default(Visibility.PUBLIC),
-  organization: z.string().min(1, {
-    message: "Organization is required",
-  }),
+  // Optional: users without an organization can still create levels.
+  organization: z.string().optional(),
 });
 
 export const QuestionSchema = z.object({

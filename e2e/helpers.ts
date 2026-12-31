@@ -434,9 +434,15 @@ export async function getOrganizationByName(uniqueName: string) {
 
 export async function getSet(id: number) {
   const rows = await db()<
-    { set_id: number; set_name: string; set_desc: string | null }[]
+    {
+      set_id: number;
+      set_name: string;
+      set_desc: string | null;
+      organization_id: number | null;
+    }[]
   >`
-    SELECT set_id, set_name, set_desc FROM "set" WHERE set_id = ${id}
+    SELECT set_id, set_name, set_desc, organization_id
+    FROM "set" WHERE set_id = ${id}
   `;
   return rows[0] ?? null;
 }
