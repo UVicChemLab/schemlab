@@ -38,8 +38,11 @@ Browser → src/proxy.ts (auth guard: public/auth/api route classification)
    → `QuestionGrid` renders numbered cards → `/practice/[id]`
 3. Example practice path: `/practice/[id]` serializes the question **without** its
    answer (`PracticeQuestion` type); submit → `checkQuestionAnswerAction(id, smiles)`
-   server action → `{correct}` only; after 5 failed attempts →
-   `getQuestionSolutionAction(id)` fetches the SMILES for the editor reveal
+   server action → `{correct}` only. Equivalence is decided by **InChIKey**
+   (`src/server/answer-matching.ts`, Indigo WASM server-side): equivalent drawings
+   with different SMILES notation (Kekulé vs aromatic, ring ordering) still match;
+   after 5 failed attempts → `getQuestionSolutionAction(id)` fetches the SMILES for
+   the editor reveal
 4. Example CRUD path: `ManageQuestion` → `deleteQuestionAction(id)`
    (`src/actions/question.ts`) → auth + `hasPermission` check → `deleteQuestion`
    (`crud.ts`) → Drizzle delete with `returning()` → observable list update +

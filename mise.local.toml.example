@@ -30,7 +30,6 @@ UPLOADTHING_TOKEN = ""
 
 # Optional overrides (defaults shown)
 # APP_URL = "https://chemistrypuzzles.ca"                # base URL for email links
-# NEXT_PUBLIC_INDIGO_URL = "https://indigo.chemistrypuzzles.ca"  # Ketcher structure service
 
 # Personal tool secrets (never read by the app)
 # NVIDIA_API_KEY = ""

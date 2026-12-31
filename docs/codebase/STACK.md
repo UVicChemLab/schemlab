@@ -23,7 +23,7 @@
 | postgres | ^3.4.5 | Postgres driver (postgres.js) — the only DB client after cleanup | `src/server/db/index.ts` |
 | zod | ^4.6.7 | Schema validation (env + form schemas) | `src/env.js`, `src/lib/formSchemas.ts` |
 | react-hook-form + @hookform/resolvers | ^7.94.0 / ^7.1.0 | Form state + Zod resolvers | `src/components/auth/register-form.tsx` |
-| ketcher-react / ketcher-core | ^3.21.0 | Chemical structure drawing editor (answers checked as SMILES) | `src/components/sketcher/editor.tsx`, `src/components/question/PracticeCard.tsx` |
+| ketcher-react / ketcher-core / ketcher-standalone | ^3.21.0 | Chemical structure drawing editor; Indigo runs in-browser (WASM) — no remote structure service. Answers compared server-side via InChIKey | `src/components/sketcher/editor.tsx`, `src/components/question/PracticeCard.tsx`, `src/server/answer-matching.ts` |
 | @tiptap/* (react, starter-kit, extension-image, extension-text-align) | ^3.35.3 | Rich-text question authoring | `src/components/text-editor/TextEditor.tsx` |
 | uploadthing / @uploadthing/react | ^7.7.4 / ^7.3.3 | Image upload pipeline for question media | `src/server/uploadthing/core.ts`, `src/components/UploadDropzone.tsx` |
 | resend | ^6.51.2 | Transactional email (verification, password reset, 2FA codes) | `src/lib/mail.ts` |

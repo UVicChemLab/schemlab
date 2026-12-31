@@ -27,12 +27,7 @@ export const env = createEnv({
    * isn't built with invalid env vars. To expose them to the client, prefix them with
    * `NEXT_PUBLIC_`.
    */
-  client: {
-    /** Base URL of the remote Indigo structure service used by the Ketcher editor */
-    NEXT_PUBLIC_INDIGO_URL: z
-      .url()
-      .default("https://indigo.chemistrypuzzles.ca"),
-  },
+  client: {},
 
   /**
    * You can't destruct `process.env` as a regular object in the Next.js edge runtimes (e.g.
@@ -49,7 +44,6 @@ export const env = createEnv({
     AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
     AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
     APP_URL: process.env.APP_URL,
-    NEXT_PUBLIC_INDIGO_URL: process.env.NEXT_PUBLIC_INDIGO_URL,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

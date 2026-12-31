@@ -1,10 +1,10 @@
 "use client";
 
 import { Editor } from "ketcher-react";
-import { type Ketcher, RemoteStructServiceProvider } from "ketcher-core";
+import { type Ketcher } from "ketcher-core";
+import { StandaloneStructServiceProvider } from "ketcher-standalone";
 import type { Observable } from "@legendapp/state";
 import { useRouter } from "next/navigation";
-import { env } from "~/env";
 import "ketcher-react/dist/index.css";
 
 interface ButtonConfig {
@@ -96,9 +96,9 @@ const SketcherEditor = ({
   ketcher$: Observable<Ketcher | null>;
   initialContent?: string;
 }) => {
-  const structServiceProvider = new RemoteStructServiceProvider(
-    `${env.NEXT_PUBLIC_INDIGO_URL}/v2`,
-  );
+  // Indigo runs in-browser (WASM worker, bundled via ketcher-standalone) —
+  // no remote structure service, works offline.
+  const structServiceProvider = new StandaloneStructServiceProvider();
 
   const router = useRouter();
 
@@ -110,7 +110,7 @@ const SketcherEditor = ({
         console.log("Error Message:", message);
         router.refresh();
       }}
-      staticResourcesUrl={env.NEXT_PUBLIC_INDIGO_URL}
+      staticResourcesUrl={"/"}
       structServiceProvider={structServiceProvider}
       buttons={hiddenButtonsConfig}
       onInit={(ketcher: Ketcher) => {

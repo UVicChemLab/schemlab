@@ -11,6 +11,7 @@ import {
   deleteQuestion,
 } from "~/server/db/calls/crud";
 import { hasPermission } from "~/server/auth/permissions";
+import { answersMatch } from "~/server/answer-matching";
 
 const UNAUTHORIZED = { success: false, message: "Unauthorized" } as const;
 
@@ -98,7 +99,11 @@ export async function checkQuestionAnswerAction(
   const question = await getQuestionById(questionId);
   if (answer == null) return { error: "Missing answer" };
   if (!question) return { error: "Question not found" };
-  return { correct: answer === question.answer };
+  return {
+    correct: question.answer
+      ? await answersMatch(answer, question.answer)
+      : false,
+  };
 }
 
 /**

@@ -149,11 +149,9 @@ const PracticeCard = ({ question }: { question: PracticeQuestion }) => {
       ?.getSmiles()
       .then((smiles: string) => {
         if (!smiles || smiles === "") {
-          answerForm.setError(
-            "answer",
-            { message: "Draw a structure before submitting" },
-            { shouldFocus: true },
-          );
+          toast.error("Nothing to submit", {
+            description: "Draw a structure before submitting.",
+          });
           return;
         }
         answerForm.setValue("answer", smiles);
@@ -163,12 +161,12 @@ const PracticeCard = ({ question }: { question: PracticeQuestion }) => {
             console.log("error");
           });
       })
-      .catch(() => {
-        answerForm.setError(
-          "answer",
-          { message: "Draw a structure before submitting" },
-          { shouldFocus: true },
-        );
+      .catch((e) => {
+        console.log("getSmiles failed:", e);
+        toast.error("Could not read your structure", {
+          description:
+            "The structure editor could not process the drawing. Please try again.",
+        });
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answerForm, ketcher$, wrongCount$, solved$]);

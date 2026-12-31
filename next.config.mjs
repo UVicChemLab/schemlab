@@ -6,6 +6,9 @@ await import("./src/env.js");
 
 /** @type {import('next').NextConfig} */
 const config = {
+  // Indigo WASM (answer canonicalization) reads its .wasm binary relative to
+  // its own module file — keep it unbundled on the server so the path resolves.
+  serverExternalPackages: ["indigo-ketcher"],
   async redirects() {
     return [
       { source: "/home", destination: "/practice", permanent: true },
