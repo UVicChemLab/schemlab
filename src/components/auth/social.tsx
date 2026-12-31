@@ -26,6 +26,7 @@ const Social = () => {
         onClick={() => onClick("google")}
       >
         <FcGoogle className="h-5 w-5" />
+        <span className="sr-only">Sign in with Google</span>
       </Button>
       <Button
         size="lg"
@@ -34,6 +35,7 @@ const Social = () => {
         onClick={() => onClick("github")}
       >
         <FaGithub className="h-5 w-5" />
+        <span className="sr-only">Sign in with GitHub</span>
       </Button>
     </div>
   );

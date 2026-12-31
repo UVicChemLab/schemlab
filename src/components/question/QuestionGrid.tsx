@@ -1,43 +1,72 @@
-"use client";
-
-import React from "react";
-import { type Question } from "~/server/db/schema";
-import ManageContainer from "../ui/manage-container";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
-import { Separator } from "~/components/ui/separator";
+import type { QuestionSummary } from "~/lib/types";
 import Link from "next/link";
+import { Badge } from "~/components/ui/badge";
 
-const QuestionGrid = ({ questions }: { questions: Question[] }) => {
+const QuestionGrid = ({ questions }: { questions: QuestionSummary[] }) => {
+  if (questions.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed p-12 text-center">
+        <h3 className="font-semibold">No questions yet</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Practice questions will appear here once they are created.
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex w-full flex-col items-center justify-center py-10">
-      <h2 className="mb-8 text-center text-2xl font-semibold">
+    <div>
+      <h2 className="mb-4 text-sm font-medium uppercase tracking-wide text-muted-foreground">
         Practice Questions
       </h2>
-      <Separator className="my-4 w-11/12" />
-      <div className="grid grid-cols-5 gap-4 sm:grid-cols-8 md:grid-cols-10">
-        {questions.map((question) => (
-          <Link
-            key={question.id}
-            href={`/practiceQuestion?question=${question.id}`}
-          >
-            <Card className="bg-muted/40 hover:bg-primary hover:text-primary-foreground flex aspect-square w-16 items-center justify-center rounded-xl text-base font-semibold shadow-sm transition-colors sm:w-20 sm:text-lg md:w-24 md:text-xl">
-              <span>{question.number}</span>
-              {/*<CardHeader>
-              <CardTitle>{question.number}</CardTitle>
-              <CardDescription>{question.desc ?? ""}</CardDescription>
-            </CardHeader>
-            <CardContent></CardContent>
-            <CardFooter></CardFooter>*/}
-            </Card>
-          </Link>
-        ))}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {questions.map((question) => {
+          const preview = question.desc?.replace(/\s+/g, " ").trim() ?? "";
+          const hasMetadata = [
+            question.levelName,
+            question.typeName,
+            question.setName,
+          ].some(Boolean);
+          return (
+            <Link
+              key={question.id}
+              href={`/practice/${question.id}`}
+              aria-label={`Practice question ${question.number}`}
+              className="group flex min-h-28 flex-col gap-2 rounded-xl border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <div className="flex items-center gap-2">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                  {question.number}
+                </span>
+                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Question
+                </span>
+              </div>
+              <p className="line-clamp-2 text-sm font-medium text-foreground">
+                {preview ? preview : "Open question"}
+              </p>
+              {hasMetadata && (
+                <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+                  {question.levelName && (
+                    <Badge variant="secondary" className="font-medium">
+                      {question.levelName}
+                    </Badge>
+                  )}
+                  {question.typeName && (
+                    <Badge variant="outline" className="font-medium">
+                      {question.typeName}
+                    </Badge>
+                  )}
+                  {question.setName && (
+                    <Badge variant="outline" className="font-medium">
+                      {question.setName}
+                    </Badge>
+                  )}
+                </div>
+              )}
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

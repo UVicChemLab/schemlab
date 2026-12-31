@@ -3,8 +3,7 @@ import "~/styles/globals.css";
 import { GeistSans } from "geist/font/sans";
 import { type Metadata } from "next";
 import { ThemeProvider } from "~/components/theme-provider";
-import { Toaster } from "~/components/ui/toaster";
-import { ModeToggle } from "~/components/Mode-Toggle";
+import { Toaster } from "~/components/ui/sonner";
 import { SessionProvider } from "next-auth/react";
 import { auth } from "~/server/auth";
 
@@ -35,9 +34,6 @@ export default async function RootLayout({
           >
             {children}
             <Toaster />
-            <div className="fixed bottom-4 right-4 z-10">
-              <ModeToggle />
-            </div>
           </ThemeProvider>
         </body>
       </html>

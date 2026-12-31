@@ -1,7 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
 import { Editor } from "ketcher-react";
-import { type Ketcher, RemoteStructServiceProvider } from "ketcher-core";
+import { type Ketcher } from "ketcher-core";
+import { StandaloneStructServiceProvider } from "ketcher-standalone";
 import type { Observable } from "@legendapp/state";
 import { useRouter } from "next/navigation";
 import "ketcher-react/dist/index.css";
@@ -95,13 +97,19 @@ const SketcherEditor = ({
   ketcher$: Observable<Ketcher | null>;
   initialContent?: string;
 }) => {
-  const structServiceProvider = new RemoteStructServiceProvider(
-    "https://indigo.chemistrypuzzles.ca/v2",
+  // Indigo runs in-browser (WASM worker, bundled via ketcher-standalone) —
+  // no remote structure service, works offline.
+  // Ketcher reinitializes its structure service whenever this prop changes,
+  // which aborts in-flight conversions (e.g. getSmiles on submit). Keep one
+  // provider for the lifetime of the editor.
+  const structServiceProvider = useMemo(
+    () => new StandaloneStructServiceProvider(),
+    [],
   );
 
   const router = useRouter();
 
-  const hiddenButtonsConfig = getHiddenButtonsConfig();
+  const hiddenButtonsConfig = useMemo(() => getHiddenButtonsConfig(), []);
 
   return (
     <Editor
@@ -109,7 +117,7 @@ const SketcherEditor = ({
         console.log("Error Message:", message);
         router.refresh();
       }}
-      staticResourcesUrl={"https://indigo.chemistrypuzzles.ca"}
+      staticResourcesUrl={"/"}
       structServiceProvider={structServiceProvider}
       buttons={hiddenButtonsConfig}
       onInit={(ketcher: Ketcher) => {

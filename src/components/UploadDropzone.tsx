@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import React, { useCallback, useState } from "react";
 import { useDropzone, generateReactHelpers } from "@uploadthing/react";
 import type { OurFileRouter } from "~/server/uploadthing/core";
@@ -27,7 +28,6 @@ import { Button } from "./ui/button";
 import { ImagePlus } from "lucide-react";
 import { Input } from "./ui/input";
 import { type Editor } from "@tiptap/react";
-import { useToast } from "~/hooks/use-toast";
 import { formatBytes } from "~/lib/utils";
 import { DialogClose } from "@radix-ui/react-dialog";
 
@@ -36,9 +36,7 @@ const UploadDropzone = ({ editor }: { editor: Editor }) => {
   const onDrop = useCallback((acceptedFiles: File[]) => {
     setFiles(acceptedFiles);
   }, []);
-  const { toast } = useToast();
-
-  const { useUploadThing } = generateReactHelpers<OurFileRouter>();
+    const { useUploadThing } = generateReactHelpers<OurFileRouter>();
 
   const { startUpload, routeConfig } = useUploadThing("imageUploader", {
     onClientUploadComplete: (images) => {
@@ -52,23 +50,16 @@ const UploadDropzone = ({ editor }: { editor: Editor }) => {
           .focus("end")
           .run();
       });
-      toast({
-        title: "Images uploaded successfully",
-        description: "Images uploaded successfully",
-      });
+      toast.success("Images uploaded successfully");
     },
     onUploadError: (e) => {
       console.log(e);
-      toast({
-        title: "Something went wrong",
+      toast.error("Something went wrong", {
         description: "Images could not be uploaded",
       });
     },
     onUploadBegin: (file) => {
-      toast({
-        title: "Uploading...",
-        description: file,
-      });
+      toast("Uploading...", { description: file });
     },
   });
 

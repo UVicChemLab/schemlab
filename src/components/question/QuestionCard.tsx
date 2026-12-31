@@ -1,10 +1,11 @@
 "use client";
 
+
+import { toast } from "sonner";
 import React from "react";
 import type { Question, Level, Set, QuestionType } from "~/server/db/schema";
 import { QuestionSchema } from "~/lib/formSchemas";
 import { useObservable } from "@legendapp/state/react";
-import { useToast } from "../../hooks/use-toast";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -41,7 +42,6 @@ import { capitalize } from "~/lib/utils";
 import { useSearchParams } from "next/navigation";
 import { createQuestionAction, updateQuestionAction } from "~/actions/question";
 import { useRouter } from "next/navigation";
-import { useEffectOnce } from "@legendapp/state/react";
 import type { Ketcher } from "ketcher-core";
 
 const Sketcher = dynamic(() => import("~/components/sketcher/editor"), {
@@ -60,7 +60,6 @@ const QuestionCard = ({
   sets: Set[];
   qTypes: QuestionType[];
 }) => {
-  const { toast } = useToast();
   const userSets$ = useObservable<Set[]>(sets);
   const userQTypes$ = useObservable<QuestionType[]>(qTypes);
   const userLevels$ = useObservable<Level[]>(levels);
@@ -76,7 +75,7 @@ const QuestionCard = ({
       question: question?.question ?? "",
       answer: question?.answer ?? "",
       level: question?.levelid.toString() ?? "",
-      type: question?.levelid.toString() ?? "",
+      type: question?.typeid.toString() ?? "",
       set: question?.setid.toString() ?? "",
     },
   });
@@ -87,24 +86,15 @@ const QuestionCard = ({
     questionAction(values, question?.id)
       .then((res) => {
         if (res?.success) {
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
+          questionForm.reset();
         } else {
-          toast({
-            title: res?.message ?? "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
-    questionForm.reset();
   }
 
   return (
@@ -121,13 +111,12 @@ const QuestionCard = ({
             onSubmit={(e) => {
               e.preventDefault();
               if (e.type === "submit") {
-                const submitEvent = e.nativeEvent as unknown as SubmitEvent;
+                const submitEvent = e.nativeEvent;
                 const submitButton = submitEvent.submitter as HTMLButtonElement;
                 if (submitButton?.name === "saveQuestionForm") {
-                  // eslint-disable-next-line
                   ketcher$
                     .get()
-                    ?.getSmiles() // eslint-disable-next-line
+                    ?.getSmiles()
                     .then((smiles: string) => {
                       if (!smiles || smiles === "") {
                         questionForm.setValue("answer", "");
@@ -144,7 +133,7 @@ const QuestionCard = ({
                         .catch(() => {
                           console.log("error");
                         });
-                    }) // eslint-disable-next-line
+                    })
                     .catch(() => {
                       questionForm.setValue("answer", "");
                       questionForm.setError(
@@ -327,7 +316,7 @@ const QuestionCard = ({
               )}
             />
             <CardFooter className="flex justify-end gap-4">
-              <Button variant="outline" onClick={() => router.push("/home")}>
+              <Button variant="outline" onClick={() => router.push("/app/home")}>
                 Cancel
               </Button>
               <Button type="submit" name="saveQuestionForm">

@@ -1,5 +1,6 @@
-"use server";
-
+// Server-only module: imported by server components and actions.
+// Deliberately NOT marked "use server" — these helpers must not become
+// network-callable endpoints (see docs/codebase/ARCHITECTURE.md).
 import { db } from "~/server/db";
 import { eq } from "drizzle-orm";
 import {
@@ -61,6 +62,18 @@ export const setUserEmailVerified = async (id: string, email: string) => {
   return await db
     .update(users)
     .set({ emailVerified: new Date(), email })
+    .where(eq(users.id, id));
+};
+
+/**
+ * Changes the account email and marks it unverified. The verification email's
+ * token identifier is the new address, so clicking the link finds this user
+ * and re-verifies them.
+ */
+export const setPendingUserEmail = async (id: string, email: string) => {
+  return await db
+    .update(users)
+    .set({ email, emailVerified: null })
     .where(eq(users.id, id));
 };
 
@@ -180,6 +193,12 @@ export const getOrgById = async (orgId: number) => {
       image: true,
       link: true,
     },
+    where: (organizations, { eq }) => eq(organizations.id, orgId),
+  });
+};
+/** Full organization row including `createdBy` — needed for permission checks */
+export const getOrganizationRow = async (orgId: number) => {
+  return await db.query.organizations.findFirst({
     where: (organizations, { eq }) => eq(organizations.id, orgId),
   });
 };
@@ -314,6 +333,7 @@ export const deleteOrganization = async (id: number) => {
 export const getUserOrganizationRoles = async (userId: string) => {
   return await db
     .select({
+      organizationId: organizations.id,
       organizationUniqueName: organizations.uniqueName,
       roleName: roles.name,
     })

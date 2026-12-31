@@ -1,8 +1,9 @@
 "use client";
 
+
+import { toast } from "sonner";
 import React from "react";
 import ManageContainer from "../ui/manage-container";
-import { useToast } from "~/hooks/use-toast";
 import { useProfile } from "~/components/profile-provider";
 import { observer, Memo, useObservable } from "@legendapp/state/react";
 import {
@@ -18,7 +19,8 @@ import { Button } from "~/components/ui/button";
 import { hasPermission } from "~/server/auth/permissions";
 import { deleteTypeAction } from "~/actions/questionTypes";
 import TypeDialog from "./TypeDialog";
-import { Pencil, Trash, Plus } from "lucide-react";
+import { ConfirmDeleteButton } from "~/components/ui/confirm-delete-button";
+import { Pencil, Plus } from "lucide-react";
 
 const ManageType = ({
   id,
@@ -29,37 +31,27 @@ const ManageType = ({
   userQuestionTypes: QuestionType[];
   userOrgs: Organization[];
 }) => {
-  const { toast } = useToast();
-  const user$ = useProfile();
+    const user$ = useProfile();
   const userQuestionTypes$ = useObservable<QuestionType[]>(userQuestionTypes);
   const userOrgs$ = useObservable<Organization[]>(userOrgs);
 
-  const deleteSet = (typeId: number | undefined) => {
+  const deleteType = (typeId: number | undefined) => {
     if (!typeId) return;
     deleteTypeAction(typeId)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "type" in res) {
           const userQTypes = userQuestionTypes$.get();
           const typeIdx = userQTypes.findIndex(
             (type) => type.id === res.type?.id,
           );
           userQuestionTypes$[typeIdx]?.delete();
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
         } else {
-          toast({
-            title: res?.message || "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
   };
 
@@ -70,7 +62,7 @@ const ManageType = ({
           userQuestionTypes$.get().map(
             (qType) =>
               hasPermission(user$.get(), "types", "view", qType) && (
-                <Card key={qType.id}>
+                <Card key={qType.id} data-testid="manage-card">
                   <CardHeader>
                     <CardTitle>{qType.name}</CardTitle>
                     <CardDescription>{qType.desc}</CardDescription>
@@ -101,7 +93,11 @@ const ManageType = ({
                             userQuestionTypes$={userQuestionTypes$}
                             userOrgs$={userOrgs$}
                           >
-                            <Button variant={"ghost"}>
+                            <Button
+                              variant={"ghost"}
+                              data-testid="edit-btn"
+                              aria-label={`Edit question type ${qType.name}`}
+                            >
                               <Pencil width={20} />
                             </Button>
                           </TypeDialog>
@@ -112,12 +108,10 @@ const ManageType = ({
                           "delete",
                           qType,
                         ) && (
-                          <Button
-                            variant={"ghost"}
-                            onClick={() => deleteSet(qType.id)}
-                          >
-                            <Trash width={20} />
-                          </Button>
+                          <ConfirmDeleteButton
+                            label={`question type ${qType.name}`}
+                            onDelete={() => deleteType(qType.id)}
+                          />
                         )}
                       </div>
                     </div>
@@ -135,7 +129,11 @@ const ManageType = ({
             userOrgs$={userOrgs$}
           >
             <Card>
-              <Button className="h-full w-full">
+              <Button
+                className="h-full w-full"
+                data-testid="create-btn"
+                aria-label="Create question type"
+              >
                 <Plus />
               </Button>
             </Card>

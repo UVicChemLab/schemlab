@@ -2,7 +2,7 @@ import * as z from "zod";
 import { appName, Role, Visibility } from "~/lib/types";
 
 export const LoginSchema = z.object({
-  email: z.string().email({
+  email: z.email({
     message: "Email is required",
   }),
   password: z.string().min(6, {
@@ -12,7 +12,7 @@ export const LoginSchema = z.object({
 });
 
 export const RegisterSchema = z.object({
-  email: z.string().email({
+  email: z.email({
     message: "Email is required",
   }),
   password: z
@@ -36,11 +36,11 @@ export const RegisterSchema = z.object({
     message: "Name is required",
   }),
   organization: z.string().default(appName),
-  role: z.nativeEnum(Role).default(Role.STUDENT),
+  role: z.enum(Role).default(Role.STUDENT),
 });
 
 export const ResetSchema = z.object({
-  email: z.string().email({
+  email: z.email({
     message: "Email is required",
   }),
 });
@@ -51,14 +51,28 @@ export const NewPasswordSchema = z.object({
   }),
 });
 
+// Form inputs always submit strings; an empty field means "leave unchanged",
+// not "set this field to the empty string" (which fails the min-length rules).
 export const ProfileSchema = z
   .object({
     name: z.optional(z.string()),
     isTwoFactorEnabled: z.optional(z.boolean()),
-    email: z.optional(z.string().email()),
-    password: z.optional(z.string().min(6)),
-    newPassword: z.optional(z.string().min(6)),
-    organization: z.optional(z.string()),
+    email: z
+      .union([z.literal(""), z.email()])
+      .optional()
+      .transform((value) => (value === "" ? undefined : value)),
+    password: z
+      .union([z.literal(""), z.string().min(6)])
+      .optional()
+      .transform((value) => (value === "" ? undefined : value)),
+    newPassword: z
+      .union([z.literal(""), z.string().min(6)])
+      .optional()
+      .transform((value) => (value === "" ? undefined : value)),
+    organization: z
+      .union([z.literal(""), z.string()])
+      .optional()
+      .transform((value) => (value === "" ? undefined : value)),
   })
   .refine(
     (data) => {
@@ -110,7 +124,7 @@ export const SetSchema = z.object({
     minutes: z.number().default(0),
     seconds: z.number().default(0),
   }),
-  visibility: z.nativeEnum(Visibility).default(Visibility.PUBLIC),
+  visibility: z.enum(Visibility).default(Visibility.PUBLIC),
   organization: z.string().min(1, {
     message: "Organization is required",
   }),
@@ -122,7 +136,7 @@ export const QuestionTypeSchema = z.object({
     message: "Name is required",
   }),
   desc: z.optional(z.string()),
-  visibility: z.nativeEnum(Visibility).default(Visibility.PUBLIC),
+  visibility: z.enum(Visibility).default(Visibility.PUBLIC),
   organization: z.string().min(1, {
     message: "Organization is required",
   }),
@@ -134,7 +148,7 @@ export const LevelSchema = z.object({
     message: "Name is required",
   }),
   desc: z.optional(z.string()),
-  visibility: z.nativeEnum(Visibility).default(Visibility.PUBLIC),
+  visibility: z.enum(Visibility).default(Visibility.PUBLIC),
   organization: z.string().min(1, {
     message: "Organization is required",
   }),

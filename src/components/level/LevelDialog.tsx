@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+
+import { toast } from "sonner";
+import { useState, type ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
   DialogTrigger,
-  DialogClose,
   DialogHeader,
   DialogFooter,
   DialogTitle,
@@ -35,7 +36,6 @@ import { capitalize } from "~/lib/utils";
 import type { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useToast } from "../../hooks/use-toast";
 import { LevelSchema } from "~/lib/formSchemas";
 import { type Level, type Organization } from "~/server/db/schema";
 import { Visibility } from "~/lib/types";
@@ -50,14 +50,14 @@ const TypeDialog = ({
   userLevels$,
   userOrgs$,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   action: "create" | "update";
   level?: Level;
   userLevels$: Observable<Level[]>;
   userOrgs$: Observable<Organization[]>;
 }) => {
-  const { toast } = useToast();
-  const levelForm = useForm<z.infer<typeof LevelSchema>>({
+  const [open, setOpen] = useState(false);
+  const levelForm = useForm<z.input<typeof LevelSchema>, unknown, z.output<typeof LevelSchema>>({
     resolver: zodResolver(LevelSchema),
     defaultValues: {
       id: level?.id ?? 0,
@@ -72,12 +72,24 @@ const TypeDialog = ({
     },
   });
 
-  function onSubmit(values: z.infer<typeof LevelSchema>) {
+  function onSubmit(values: z.output<typeof LevelSchema>) {
     const levelAction =
       action === "create" ? createLevelAction : updateLevelAction;
-    levelAction(values)
+    const payload =
+      action === "update" && level
+        ? {
+            ...values,
+            id: level.id ?? values.id,
+            organization:
+              values.organization ||
+              (level.organizationId != null
+                ? level.organizationId.toString()
+                : ""),
+          }
+        : values;
+    levelAction(payload)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "level" in res) {
           if (action !== "update") {
             if (res.level) {
               userLevels$.push(res.level);
@@ -91,28 +103,20 @@ const TypeDialog = ({
               userLevels$[levelIdx]?.set(res.level);
             }
           }
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
+          levelForm.reset();
+          setOpen(false);
         } else {
-          toast({
-            title: res?.message ?? "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
-    levelForm.reset();
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -252,11 +256,9 @@ const TypeDialog = ({
               />
             </div>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button type="submit" className="mt-4">
-                  Save
-                </Button>
-              </DialogClose>
+              <Button type="submit" className="mt-4">
+                Save
+              </Button>
             </DialogFooter>
           </form>
         </Form>

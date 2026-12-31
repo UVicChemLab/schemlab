@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+
+import { toast } from "sonner";
+import { useState, type ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
   DialogTrigger,
-  DialogClose,
   DialogHeader,
   DialogFooter,
   DialogTitle,
@@ -27,15 +28,15 @@ import { capitalize } from "~/lib/utils";
 import type { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useToast } from "../../hooks/use-toast";
 import { OrganizationSchema } from "~/lib/formSchemas";
 import {
   createOrganizationAction,
   updateOrganizationAction,
 } from "~/actions/organization";
 import { type Organization } from "~/server/db/schema";
-import { type OrgRole, Role, type ExtendedUser } from "~/lib/types";
+import { Role, type ExtendedUser } from "~/lib/types";
 import { type Observable } from "@legendapp/state";
+import { useSession } from "next-auth/react";
 
 const OrganizationDialog = ({
   children,
@@ -44,12 +45,14 @@ const OrganizationDialog = ({
   user$,
   userOrganizations$,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   action: "create" | "update";
   org?: Organization;
   user$: Observable<ExtendedUser>;
   userOrganizations$: Observable<Organization[]>;
 }) => {
+  const [open, setOpen] = useState(false);
+  const { update } = useSession();
   const organizationForm = useForm<z.infer<typeof OrganizationSchema>>({
     resolver: zodResolver(OrganizationSchema),
     defaultValues: {
@@ -61,63 +64,50 @@ const OrganizationDialog = ({
     },
   });
 
-  const { toast } = useToast();
-
-  function onSubmit(values: z.infer<typeof OrganizationSchema>) {
+    function onSubmit(values: z.infer<typeof OrganizationSchema>) {
     const orgAction =
       action === "create" ? createOrganizationAction : updateOrganizationAction;
-    orgAction(values)
+    // The unique name is disabled when updating, so react-hook-form omits it
+    // from the submitted values; fall back to the row being edited.
+    const payload =
+      action === "update" && org
+        ? { ...values, uniqueName: org.uniqueName }
+        : values;
+    orgAction(payload)
       .then((res) => {
-        if (res?.success) {
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+        if (res?.success && "organization" in res) {
+          toast.success(res.message);
           if (action === "create") {
             if (res.organization) {
               userOrganizations$.push(res.organization);
               user$.orgRoles.push({
+                organizationId: res.organization.id ?? null,
                 organizationUniqueName: res.organization.uniqueName,
                 roleName: Role.ORGADMIN,
-              } as OrgRole);
+              });
             }
-          } else {
-            if (res.organization) {
-              const userOrgs = userOrganizations$.get();
-              const orgIdx = userOrgs.findIndex(
-                (org) => org.id === res.organization.id,
-              );
-              userOrganizations$[orgIdx]?.set(res.organization);
-              const orgRoles = user$.orgRoles.get();
-              const orgRoleIdx = orgRoles.findIndex(
-                (orgRole) =>
-                  orgRole.organizationUniqueName ===
-                  res.organization.uniqueName,
-              );
-              user$.orgRoles[orgRoleIdx]?.set({
-                organizationUniqueName: res.organization.uniqueName,
-                roleName: Role.ORGADMIN,
-              } as OrgRole);
-            }
+          } else if (res.organization) {
+            const userOrgs = userOrganizations$.get();
+            const orgIdx = userOrgs.findIndex(
+              (org) => org.id === res.organization.id,
+            );
+            userOrganizations$[orgIdx]?.set(res.organization);
           }
+          organizationForm.reset();
+          setOpen(false);
+          // Refresh the JWT so the navbar org switcher/roles survive reloads.
+          update({}).catch(() => undefined);
         } else {
-          toast({
-            title: res?.message ?? "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
-    organizationForm.reset();
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -202,11 +192,9 @@ const OrganizationDialog = ({
               />
             </div>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button type="submit" className="mt-4">
-                  Save
-                </Button>
-              </DialogClose>
+              <Button type="submit" className="mt-4">
+                Save
+              </Button>
             </DialogFooter>
           </form>
         </Form>

@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+
+import { toast } from "sonner";
+import { useState, type ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
   DialogTrigger,
-  DialogClose,
   DialogHeader,
   DialogFooter,
   DialogTitle,
@@ -35,7 +36,6 @@ import { capitalize } from "~/lib/utils";
 import type { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useToast } from "../../hooks/use-toast";
 import { QuestionTypeSchema } from "~/lib/formSchemas";
 import type { QuestionType, Organization } from "~/server/db/schema";
 import { Visibility } from "~/lib/types";
@@ -50,14 +50,14 @@ const TypeDialog = ({
   userQuestionTypes$,
   userOrgs$,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   action: "create" | "update";
   qType?: QuestionType;
   userQuestionTypes$: Observable<QuestionType[]>;
   userOrgs$: Observable<Organization[]>;
 }) => {
-  const { toast } = useToast();
-  const qTypeForm = useForm<z.infer<typeof QuestionTypeSchema>>({
+  const [open, setOpen] = useState(false);
+  const qTypeForm = useForm<z.input<typeof QuestionTypeSchema>, unknown, z.output<typeof QuestionTypeSchema>>({
     resolver: zodResolver(QuestionTypeSchema),
     defaultValues: {
       id: qType?.id ?? 0,
@@ -72,12 +72,24 @@ const TypeDialog = ({
     },
   });
 
-  function onSubmit(values: z.infer<typeof QuestionTypeSchema>) {
+  function onSubmit(values: z.output<typeof QuestionTypeSchema>) {
     const qTypeAction =
       action === "create" ? createTypeAction : updateTypeAction;
-    qTypeAction(values)
+    const payload =
+      action === "update" && qType
+        ? {
+            ...values,
+            id: qType.id ?? values.id,
+            organization:
+              values.organization ||
+              (qType.organizationId != null
+                ? qType.organizationId.toString()
+                : ""),
+          }
+        : values;
+    qTypeAction(payload)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "type" in res) {
           if (action !== "update") {
             if (res.type) {
               userQuestionTypes$.push(res.type);
@@ -91,28 +103,20 @@ const TypeDialog = ({
               userQuestionTypes$[qTypeIdx]?.set(res.type);
             }
           }
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
+          qTypeForm.reset();
+          setOpen(false);
         } else {
-          toast({
-            title: res?.message ?? "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
-    qTypeForm.reset();
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -252,11 +256,9 @@ const TypeDialog = ({
               />
             </div>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button type="submit" className="mt-4">
-                  Save
-                </Button>
-              </DialogClose>
+              <Button type="submit" className="mt-4">
+                Save
+              </Button>
             </DialogFooter>
           </form>
         </Form>

@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+
+import { toast } from "sonner";
+import { useState, type ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
   DialogTrigger,
-  DialogClose,
   DialogHeader,
   DialogFooter,
   DialogTitle,
@@ -35,7 +36,6 @@ import { capitalize } from "~/lib/utils";
 import type { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useToast } from "../../hooks/use-toast";
 import { SetSchema } from "~/lib/formSchemas";
 import { type Organization, type Set } from "~/server/db/schema";
 import { Visibility } from "~/lib/types";
@@ -50,14 +50,14 @@ const SetDialog = ({
   userSets$,
   userOrgs$,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   action: "create" | "update";
   set?: Set;
   userSets$: Observable<Set[]>;
   userOrgs$: Observable<Organization[]>;
 }) => {
-  const { toast } = useToast();
-  const setForm = useForm<z.infer<typeof SetSchema>>({
+  const [open, setOpen] = useState(false);
+  const setForm = useForm<z.input<typeof SetSchema>, unknown, z.output<typeof SetSchema>>({
     resolver: zodResolver(SetSchema),
     defaultValues: {
       id: set?.id ?? 0,
@@ -73,11 +73,23 @@ const SetDialog = ({
     },
   });
 
-  function onSubmit(values: z.infer<typeof SetSchema>) {
+  function onSubmit(values: z.output<typeof SetSchema>) {
     const setAction = action === "create" ? createSetAction : updateSetAction;
-    setAction(values)
+    const payload =
+      action === "update" && set
+        ? {
+            ...values,
+            id: set.id ?? values.id,
+            organization:
+              values.organization ||
+              (set.organizationId != null
+                ? set.organizationId.toString()
+                : ""),
+          }
+        : values;
+    setAction(payload)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "set" in res) {
           if (action !== "update") {
             if (res.set) {
               userSets$.push(res.set);
@@ -91,28 +103,20 @@ const SetDialog = ({
               userSets$[setIdx]?.set(res.set);
             }
           }
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
+          setForm.reset();
+          setOpen(false);
         } else {
-          toast({
-            title: res?.message ?? "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
-    setForm.reset();
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -252,11 +256,9 @@ const SetDialog = ({
               />
             </div>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button type="submit" className="mt-4">
-                  Save
-                </Button>
-              </DialogClose>
+              <Button type="submit" className="mt-4">
+                Save
+              </Button>
             </DialogFooter>
           </form>
         </Form>

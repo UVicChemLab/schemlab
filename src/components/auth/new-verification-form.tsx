@@ -2,12 +2,12 @@
 
 import { BeatLoader } from "react-spinners";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { newVerification } from "~/actions/new-verification";
 import CardWrapper from "~/components/auth/card-wrapper";
 import { FormError } from "~/components/ui/form-error";
-import { FormSucess } from "~/components/ui/form-success";
+import { FormSuccess } from "~/components/ui/form-success";
 
 const NewVerificationForm = () => {
   const [error, setError] = useState<string | undefined>();
@@ -15,28 +15,33 @@ const NewVerificationForm = () => {
 
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  // Verification tokens are single-use. React StrictMode runs effects twice in
+  // development, so share the in-flight call instead of consuming the token
+  // twice (the second call would report "Token does not exist!").
+  const verificationRef = useRef<Promise<
+    Awaited<ReturnType<typeof newVerification>>
+  > | null>(null);
 
-  const onSubmit = useCallback(() => {
-    if (success || error) return;
+  useEffect(() => {
+    if (!token) return;
 
-    if (!token) {
-      setError("Missing token!");
-      return;
-    }
-
-    newVerification(token)
+    let active = true;
+    verificationRef.current ??= newVerification(token);
+    verificationRef.current
       .then((data) => {
+        if (!active || !data) return;
         setSuccess(data.success);
         setError(data.error);
       })
       .catch(() => {
+        if (!active) return;
         setError("Something went wrong!");
       });
-  }, [token, success, error]);
 
-  useEffect(() => {
-    onSubmit();
-  }, [onSubmit]);
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   return (
     <CardWrapper
@@ -45,9 +50,10 @@ const NewVerificationForm = () => {
       backButtonHref="/auth/login"
     >
       <div className="flex w-full items-center justify-center">
-        {!success && !error && <BeatLoader />}
-        <FormSucess message={success} />
-        {!success && <FormError message={error} />}
+        {!success && !error && token && <BeatLoader />}
+        {!token && <FormError message="Missing token!" />}
+        <FormSuccess message={success} />
+        {!success && token && <FormError message={error} />}
       </div>
     </CardWrapper>
   );

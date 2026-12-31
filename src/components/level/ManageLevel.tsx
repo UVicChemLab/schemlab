@@ -1,8 +1,9 @@
 "use client";
 
+
+import { toast } from "sonner";
 import React from "react";
 import ManageContainer from "../ui/manage-container";
-import { useToast } from "~/hooks/use-toast";
 import { useProfile } from "~/components/profile-provider";
 import { observer, Memo, useObservable } from "@legendapp/state/react";
 import {
@@ -18,7 +19,8 @@ import { Button } from "~/components/ui/button";
 import { hasPermission } from "~/server/auth/permissions";
 import { deleteLevelAction } from "~/actions/level";
 import LevelDialog from "./LevelDialog";
-import { Pencil, Trash, Plus } from "lucide-react";
+import { ConfirmDeleteButton } from "~/components/ui/confirm-delete-button";
+import { Pencil, Plus } from "lucide-react";
 
 const ManageLevel = ({
   id,
@@ -29,37 +31,27 @@ const ManageLevel = ({
   userLevels: Level[];
   userOrgs: Organization[];
 }) => {
-  const { toast } = useToast();
-  const user$ = useProfile();
+    const user$ = useProfile();
   const userLevels$ = useObservable<Level[]>(userLevels);
   const userOrgs$ = useObservable<Organization[]>(userOrgs);
 
-  const deleteSet = (levelId: number | undefined) => {
+  const deleteLevel = (levelId: number | undefined) => {
     if (!levelId) return;
     deleteLevelAction(levelId)
       .then((res) => {
-        if (res?.success) {
+        if (res?.success && "level" in res) {
           const userLevels = userLevels$.get();
           const levelIdx = userLevels.findIndex(
             (level) => level.id === res.level?.id,
           );
           userLevels$[levelIdx]?.delete();
-          toast({
-            title: res.message,
-            description: new Date().toISOString(),
-          });
+          toast.success(res.message);
         } else {
-          toast({
-            title: res?.message ?? "Something went wrong",
-            description: new Date().toISOString(),
-          });
+          toast.error(res?.message ?? "Something went wrong");
         }
       })
       .catch(() => {
-        toast({
-          title: "Something went wrong",
-          description: new Date().toISOString(),
-        });
+        toast.error("Something went wrong");
       });
   };
 
@@ -70,7 +62,7 @@ const ManageLevel = ({
           userLevels$.get().map(
             (level) =>
               hasPermission(user$.get(), "levels", "view", level) && (
-                <Card key={level.id}>
+                <Card key={level.id} data-testid="manage-card">
                   <CardHeader>
                     <CardTitle>{level.name}</CardTitle>
                     <CardDescription>{level.desc}</CardDescription>
@@ -101,7 +93,11 @@ const ManageLevel = ({
                             userLevels$={userLevels$}
                             userOrgs$={userOrgs$}
                           >
-                            <Button variant={"ghost"}>
+                            <Button
+                              variant={"ghost"}
+                              data-testid="edit-btn"
+                              aria-label={`Edit level ${level.name}`}
+                            >
                               <Pencil width={20} />
                             </Button>
                           </LevelDialog>
@@ -112,12 +108,10 @@ const ManageLevel = ({
                           "delete",
                           level,
                         ) && (
-                          <Button
-                            variant={"ghost"}
-                            onClick={() => deleteSet(level.id)}
-                          >
-                            <Trash width={20} />
-                          </Button>
+                          <ConfirmDeleteButton
+                            label={`level ${level.name}`}
+                            onDelete={() => deleteLevel(level.id)}
+                          />
                         )}
                       </div>
                     </div>
@@ -135,7 +129,11 @@ const ManageLevel = ({
             userOrgs$={userOrgs$}
           >
             <Card>
-              <Button className="h-full w-full">
+              <Button
+                className="h-full w-full"
+                data-testid="create-btn"
+                aria-label="Create level"
+              >
                 <Plus />
               </Button>
             </Card>

@@ -15,6 +15,22 @@ export type QuestionTime = {
   seconds: number;
 };
 
+/**
+ * A question safe to serialize to the client: the answer (SMILES) is stripped so
+ * solutions are only ever delivered via the dedicated reveal server action.
+ */
+export type PracticeQuestion = Omit<Question, "answer">;
+
+/** Safe question card data for list pages (never includes the answer). */
+export type QuestionSummary = {
+  id: number;
+  number: number;
+  desc: string | null;
+  setName: string | null;
+  typeName: string | null;
+  levelName: string | null;
+};
+
 export enum Role {
   ADMIN = "admin",
   ORGADMIN = "orgAdmin",
@@ -37,22 +53,21 @@ export type ExtendedUser = {
 } & DefaultSession["user"];
 
 export type OrgRole = {
+  /** Owning organization row id; null for the sign-up placeholder role */
+  organizationId: number | null;
   organizationUniqueName: string;
   roleName: Role;
 };
 
 export const defaultOrgRole = {
+  organizationId: null,
   organizationUniqueName: appName,
   roleName: Role.STUDENT,
 } as OrgRole;
 
-export type RolesWithPermissions = {
-  [R in Role]: Partial<{
-    [Key in keyof Permissions]: Partial<{
-      [Action in Permissions[Key]["action"]]: PermissionCheck<Key>;
-    }>;
-  }>;
-};
+export type RolesWithPermissions = Record<Role, Partial<{
+    [Key in keyof Permissions]: Partial<Record<Permissions[Key]["action"], PermissionCheck<Key>>>;
+  }>>;
 
 export type Permissions = {
   organizations: {

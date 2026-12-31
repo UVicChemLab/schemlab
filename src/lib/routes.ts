@@ -5,15 +5,14 @@
  */
 export const publicRoutes = [
   "/",
-  "/home",
+  "/practice",
   "/auth/new-verification",
   "/api/uploadthing",
-  "/practiceQuestion",
 ];
 
 /**
  * An array of routes that are used for authentication
- * These routes will redirect logged in users to /settings
+ * These routes will redirect logged in users to the app
  * @type {string[]}
  */
 export const authRoutes = [
@@ -32,7 +31,7 @@ export const authRoutes = [
 export const apiAuthPrefix = "/api/auth";
 
 /**
- * The default redirect path after loggin in
+ * The default redirect path after logging in
  * @type {string}
  */
-export const DEFAULT_LOGIN_REDIRECT = "/chempuzz";
+export const DEFAULT_LOGIN_REDIRECT = "/app/home";

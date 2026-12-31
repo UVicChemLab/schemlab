@@ -208,6 +208,14 @@ export const questions = pgTable("question", {
   typeid: integer("type_id")
     .references(() => types.id, { onDelete: "cascade" })
     .notNull(),
+  /**
+   * Owning organization, denormalized from the question's set so permission
+   * checks (orgAdmin managing their org's content) don't need a join. Nullable
+   * for legacy rows; new questions always populate it.
+   */
+  organizationId: integer("organization_id").references(() => organizations.id, {
+    onDelete: "cascade",
+  }),
   answer: varchar("answer", { length: 1024 }),
   /*answerid: integer("answer_id")
     .references(() => answers.id, { onDelete: "cascade" })

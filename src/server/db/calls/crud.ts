@@ -1,5 +1,6 @@
-"use server";
-
+// Server-only module: imported by server components and actions.
+// Deliberately NOT marked "use server" — these helpers must not become
+// network-callable endpoints (see docs/codebase/ARCHITECTURE.md).
 import { db } from "~/server/db";
 import {
   type Set,
@@ -13,8 +14,12 @@ import {
   types,
   sets,
 } from "~/server/db/schema";
-import { eq } from "drizzle-orm";
-import { type Visibility, type QuestionTime } from "~/lib/types";
+import { asc, eq } from "drizzle-orm";
+import {
+  type QuestionSummary,
+  type Visibility,
+  type QuestionTime,
+} from "~/lib/types";
 
 /***********Question******* */
 
@@ -25,7 +30,65 @@ export const getQuestionById = async (id: number) => {
 };
 
 export const getAllQuestions = async () => {
-  return (await db.query.questions.findMany()) as Question[];
+  return (await db.query.questions.findMany({
+    orderBy: (questions, { asc }) => [
+      asc(questions.number),
+      asc(questions.id),
+    ],
+  })) as Question[];
+};
+
+const htmlToPreview = (html: string | null | undefined) =>
+  (html ?? "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * Question cards for practice/home grids, ordered by question number. Joins
+ * the display names and deliberately omits `answer` so solutions never end up
+ * in the client payload.
+ */
+export const getQuestionSummaries = async (): Promise<QuestionSummary[]> => {
+  const rows = await db
+    .select({
+      id: questions.id,
+      number: questions.number,
+      desc: questions.desc,
+      question: questions.question,
+      setName: sets.name,
+      typeName: types.name,
+      levelName: levels.name,
+    })
+    .from(questions)
+    .leftJoin(sets, eq(questions.setid, sets.id))
+    .leftJoin(types, eq(questions.typeid, types.id))
+    .leftJoin(levels, eq(questions.levelid, levels.id))
+    .orderBy(asc(questions.number), asc(questions.id));
+
+  return rows.map(({ question, ...row }) => ({
+    ...row,
+    desc: htmlToPreview(question) || row.desc,
+  }));
+};
+
+export const getSetById = async (id: number) => {
+  return await db.query.sets.findFirst({
+    where: (sets, { eq }) => eq(sets.id, id),
+  });
+};
+
+export const getTypeById = async (id: number) => {
+  return await db.query.types.findFirst({
+    where: (types, { eq }) => eq(types.id, id),
+  });
+};
+
+export const getLevelById = async (id: number) => {
+  return await db.query.levels.findFirst({
+    where: (levels, { eq }) => eq(levels.id, id),
+  });
 };
 
 export const getAllQuestionsForUser = async (userId: string) => {
@@ -38,6 +101,7 @@ export const getAllQuestionsForUser = async (userId: string) => {
       levelid: questions.levelid,
       setid: questions.setid,
       typeid: questions.typeid,
+      organizationId: questions.organizationId,
     })
     .from(questions)
     .where(eq(questions.createdBy, userId))) as Question[];
@@ -62,6 +126,8 @@ export const createQuestion = async (
   time?: QuestionTime,
 ) => {
   try {
+    // Denormalize the owning organization from the set for permission checks
+    const targetSet = await getSetById(setid);
     const res = await db
       .insert(questions)
       .values({
@@ -72,6 +138,7 @@ export const createQuestion = async (
         levelid,
         setid,
         typeid,
+        organizationId: targetSet?.organizationId,
         createdBy: userId,
         time,
       })
@@ -133,9 +200,21 @@ export const updateQuestion = async (
   time?: QuestionTime,
 ) => {
   try {
+    // Keep the denormalized organizationId in sync when the question moves sets
+    const targetSet = await getSetById(setid);
     const res = await db
       .update(questions)
-      .set({ number, question, desc, answer, levelid, setid, typeid, time })
+      .set({
+        number,
+        question,
+        desc,
+        answer,
+        levelid,
+        setid,
+        typeid,
+        organizationId: targetSet?.organizationId,
+        time,
+      })
       .where(eq(questions.id, id))
       .returning();
 

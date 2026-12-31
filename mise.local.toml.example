@@ -1,0 +1,35 @@
+# Local secrets template — copy to `mise.local.toml` and fill in real values.
+# `mise.local.toml` is gitignored and NEVER committed.
+#
+# mise auto-loads this file, so every `mise run <task>` (dev, build, test,
+# db-push, ...) has these variables available. Run commands through mise tasks;
+# plain `bun run <script>` will not see them.
+
+[env]
+# PostgreSQL connection string.
+# Local dev (Docker): postgresql://postgres:password@localhost:5432/schemlab
+# Production (Neon): use the POOLED connection string (host contains "-pooler")
+DATABASE_URL = "postgresql://postgres:password@localhost:5432/schemlab"
+
+# Auth.js session secret — generate with: openssl rand -base64 32
+AUTH_SECRET = ""
+
+# Resend (verification / password-reset / 2FA emails)
+AUTH_RESEND_KEY = ""
+
+# GitHub OAuth app
+AUTH_GITHUB_ID = ""
+AUTH_GITHUB_SECRET = ""
+
+# Google OAuth app
+AUTH_GOOGLE_ID = ""
+AUTH_GOOGLE_SECRET = ""
+
+# UploadThing (question media uploads)
+UPLOADTHING_TOKEN = ""
+
+# Optional overrides (defaults shown)
+# APP_URL = "https://chemistrypuzzles.ca"                # base URL for email links
+
+# Personal tool secrets (never read by the app)
+# NVIDIA_API_KEY = ""

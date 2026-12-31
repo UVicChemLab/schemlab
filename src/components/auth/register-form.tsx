@@ -31,11 +31,11 @@ import CardWrapper from "~/components/auth/card-wrapper";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import { FormError } from "~/components/ui/form-error";
-import { FormSucess } from "~/components/ui/form-success";
+import { FormSuccess } from "~/components/ui/form-success";
 import { register } from "~/actions/register";
 import { Memo } from "@legendapp/state/react";
 import { observable, observe } from "@legendapp/state";
-import { getAllOrganizations, getAllRoles } from "~/server/db/calls/auth";
+import { getRegistrationOptionsAction } from "~/actions/organization";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { type RoleCallReturn } from "~/server/db/calls/auth";
@@ -51,12 +51,10 @@ const RegisterForm = () => {
 
   useEffect(() => {
     const fetchOrganizations = async () => {
-      const orgCall: Promise<Organization[]> = getAllOrganizations();
-      const roleCall: Promise<RoleCallReturn[]> = getAllRoles();
-      const [orgData, roleData] = await Promise.all([orgCall, roleCall]);
+      const { organizations, roles } = await getRegistrationOptionsAction();
       observe(() => {
-        organizations$.set(orgData);
-        roles$.set(roleData);
+        organizations$.set(organizations);
+        roles$.set(roles);
       });
     };
 
@@ -65,7 +63,7 @@ const RegisterForm = () => {
     });
   }, [organizations$, roles$]);
 
-  const form = useForm<z.infer<typeof RegisterSchema>>({
+  const form = useForm<z.input<typeof RegisterSchema>, unknown, z.output<typeof RegisterSchema>>({
     resolver: zodResolver(RegisterSchema),
     defaultValues: {
       email: "",
@@ -83,7 +81,7 @@ const RegisterForm = () => {
         .then((data) => {
           observe(() => {
             if (data.error) setError(() => data.error);
-            else if (data.sucess) setSuccess(() => data.sucess);
+            else if (data.success) setSuccess(() => data.success);
           });
         })
         .catch(() => setError("Something went wrong!"));
@@ -163,7 +161,7 @@ const RegisterForm = () => {
                           )}
                           disabled={isPending}
                         >
-                          {field.value || "Select Organization"}
+                          {field.value ?? "Select Organization"}
                           <ChevronsUpDown className="opacity-50" />
                         </Button>
                       </FormControl>
@@ -279,7 +277,7 @@ const RegisterForm = () => {
             />
           </div>
           <FormError message={error} />
-          <FormSucess message={success} />
+          <FormSuccess message={success} />
           <Button disabled={isPending} type="submit" className="w-full">
             Create an account
           </Button>

@@ -36,11 +36,19 @@ yarn-error.log*
 .env
 .env*.local
 
+# mise local overrides (may contain secrets — never commit)
+mise.local.toml
+mise.*.local.toml
+
+# editor config (keep local; add shared settings to a committed file if ever needed)
+.vscode/
+.idea
+
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
-
-# idea files
-.idea
+# playwright
+test-results/
+playwright-report/

@@ -2,14 +2,10 @@
 
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
 import Image from "@tiptap/extension-image";
 import ImageResize from "tiptap-extension-resize-image";
 import Toolbar from "./Toolbar";
-import ListItem from "@tiptap/extension-list-item";
-import OrderedList from "@tiptap/extension-ordered-list";
-import BulletList from "@tiptap/extension-bullet-list";
 
 const TextEditor = ({
   onChange,
@@ -20,24 +16,22 @@ const TextEditor = ({
 }) => {
   const editor = useEditor({
     extensions: [
-      StarterKit,
-      Underline,
+      // StarterKit v3 bundles Underline, Link, Dropcursor and the list kit
+      StarterKit.configure({
+        orderedList: {
+          keepMarks: true,
+          keepAttributes: true,
+        },
+        bulletList: {
+          keepMarks: true,
+          keepAttributes: true,
+        },
+      }),
       TextAlign.configure({
         types: ["heading", "paragraph"],
       }),
       Image,
       ImageResize,
-      ListItem,
-      OrderedList.configure({
-        itemTypeName: "listItem",
-        keepMarks: true,
-        keepAttributes: true,
-      }),
-      BulletList.configure({
-        itemTypeName: "listItem",
-        keepMarks: true,
-        keepAttributes: true,
-      }),
     ],
     content: initialContent,
     onUpdate: ({ editor }) => {
