@@ -69,12 +69,10 @@ const ManageLevel = ({
                   </CardHeader>
                   <CardContent>
                     <p>
-                      {
-                        userOrgs$
-                          .get()
-                          .find((org) => org.id === level.organizationId)
-                          ?.uniqueName
-                      }
+                      {userOrgs$
+                        .get()
+                        .find((org) => org.id === level.organizationId)
+                        ?.uniqueName ?? "No organization"}
                     </p>
                   </CardContent>
                   <CardFooter>

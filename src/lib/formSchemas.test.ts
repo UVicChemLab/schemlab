@@ -80,13 +80,26 @@ describe("SetSchema", () => {
     expect(result.visibility).toBe(Visibility.PUBLIC);
   });
 
-  it("requires an organization", () => {
+  it("allows creating a set without an organization", () => {
     const result = SetSchema.safeParse({
       id: 1,
       name: "Test Set",
       time: { hours: 0, minutes: 0, seconds: 0 },
     });
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.organization).toBeUndefined();
+    }
+  });
+
+  it("allows the empty organization value submitted by the select", () => {
+    const result = SetSchema.safeParse({
+      id: 1,
+      name: "Test Set",
+      organization: "",
+      time: { hours: 0, minutes: 0, seconds: 0 },
+    });
+    expect(result.success).toBe(true);
   });
 });
 

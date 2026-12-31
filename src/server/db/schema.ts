@@ -253,9 +253,12 @@ export const sets = pgTable(
       seconds: 0,
     }),
     visibility: visibilityEnum().notNull(),
-    organizationId: integer("organization_id")
-      .references(() => organizations.id, { onDelete: "cascade" })
-      .notNull(),
+    // Nullable: users who do not belong to an organization can still create
+    // sets. Org-scoped permission checks simply do not apply to these rows.
+    organizationId: integer("organization_id").references(
+      () => organizations.id,
+      { onDelete: "cascade" },
+    ),
     createdBy: text("userId")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -279,9 +282,11 @@ export const types = pgTable(
     name: varchar("type_name", { length: 50 }).notNull(),
     desc: varchar("type_desc", { length: 1024 }),
     visibility: visibilityEnum().notNull(),
-    organizationId: integer("organization_id")
-      .references(() => organizations.id, { onDelete: "cascade" })
-      .notNull(),
+    // Nullable so users without an organization can still create types.
+    organizationId: integer("organization_id").references(
+      () => organizations.id,
+      { onDelete: "cascade" },
+    ),
     createdBy: text("userId")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -304,9 +309,11 @@ export const levels = pgTable(
     name: varchar("level_name", { length: 50 }).notNull(),
     desc: varchar("level_desc", { length: 1024 }),
     visibility: visibilityEnum().notNull(),
-    organizationId: integer("organization_id")
-      .references(() => organizations.id, { onDelete: "cascade" })
-      .notNull(),
+    // Nullable so users without an organization can still create levels.
+    organizationId: integer("organization_id").references(
+      () => organizations.id,
+      { onDelete: "cascade" },
+    ),
     createdBy: text("userId")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),

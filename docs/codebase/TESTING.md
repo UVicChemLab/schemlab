@@ -31,9 +31,9 @@ mise run lint         # eslint .
 
 | Scope | Covered? | Typical target | Notes |
 |-------|----------|----------------|-------|
-| Unit | yes | Permission matrix (`server/auth/permissions.test.ts`), Zod schemas (`lib/formSchemas.test.ts`), registration action (`actions/register.test.ts`) | Pure logic, fast (50 tests total, ~1s) |
+| Unit | yes | Permission matrix (`server/auth/permissions.test.ts`), Zod schemas (`lib/formSchemas.test.ts`), registration action (`actions/register.test.ts`) | Pure logic, fast (51 tests total, ~1s) |
 | Integration (action layer) | yes | Server actions with mocked db calls (`actions/question.test.ts`, `actions/register.test.ts`) | Verifies auth + role forcing + permission enforcement + answer-check flow |
-| E2E | yes | Public pages, practice page (incl. answer-exposure regression check), auth guards/redirects, account lifecycle for all four roles, profile name/password/join-org/email-reverification, permission matrix visibility, set/type/level/org/question CRUD with delete confirmations, question editor via Ketcher | `e2e/smoke.spec.ts` (9), `e2e/accounts.spec.ts` (6), `e2e/permissions.spec.ts` (14); requires local Docker Postgres with roles and seeded data |
+| E2E | yes | Public pages, practice page (incl. answer-exposure regression check), auth guards/redirects, account lifecycle for all four roles, profile name/password/join-org/email-reverification, permission matrix visibility, set/type/level/org/question CRUD with delete confirmations, creating a set without an organization, question editor via Ketcher | `e2e/smoke.spec.ts` (9), `e2e/accounts.spec.ts` (6), `e2e/permissions.spec.ts` (15); requires local Docker Postgres with roles and seeded data |
 | E2E (deep) | partial | Drawing directly on the Ketcher canvas, real OAuth provider, real Resend email delivery | Tests drive `window.ketcher.setMolecule()/getSmiles()` instead of pointer-drawing on canvas; registration verification reads the token from the DB; email sends are tolerated failures |
 
 ### 4) Mocking and Isolation Strategy

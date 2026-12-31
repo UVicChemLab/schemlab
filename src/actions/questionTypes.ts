@@ -25,7 +25,7 @@ export const createTypeAction = async (
 
   return createType(
     values.name,
-    parseInt(values.organization),
+    values.organization ? parseInt(values.organization) : undefined,
     values.visibility,
     user.id,
     values.desc,
@@ -49,7 +49,7 @@ export const updateTypeAction = async (
     values.name,
     values.desc,
     values.visibility,
-    parseInt(values.organization),
+    values.organization ? parseInt(values.organization) : undefined,
   );
 };
 

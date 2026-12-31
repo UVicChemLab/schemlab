@@ -342,6 +342,38 @@ test.describe("set, type, and level CRUD", () => {
       expect(await ui.get(id!)).toBeNull();
     });
   }
+
+  test("a student can create a set without an organization", async ({
+    page,
+    baseFx,
+  }) => {
+    const user = baseFx.users.student;
+    const name = `e2e-noorg-set-${baseFx.suffix}`;
+
+    await loginUi(page, user.email, user.password);
+    await openManage(page, "sets");
+    await page.getByTestId("create-btn").click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByLabel("Name").fill(name);
+    await dialog.getByLabel("Description").fill("set without organization");
+    // Visibility is first, Organization second.
+    await pickOption(
+      page,
+      dialog.getByRole("combobox").nth(1),
+      "No organization",
+    );
+    await dialog.getByRole("button", { name: "Save" }).click();
+
+    await expect(
+      page.getByText(`Question Set ${name} Created Successfully`),
+    ).toBeVisible();
+    const id = await findSetByName(name);
+    expect(id).not.toBeNull();
+    expect((await getSet(id!))?.organization_id).toBeNull();
+    await expect(manageCard(page, name)).toContainText("No organization");
+  });
 });
 
 test.describe("orgAdmin and admin overrides", () => {
