@@ -13,8 +13,8 @@
 | `src/lib/` | Shared utilities: `formSchemas.ts` (Zod), `routes.ts` (route lists), `tokens.ts` (token generation), `mail.ts`, `types.ts` (Role/Visibility enums, permission types), `utils.ts` | directory listing |
 | `src/hooks/` | Client hooks (`use-current-user.ts`) | directory listing |
 | `src/styles/` | `globals.css` - Tailwind 4 CSS-first config, OKLCH design tokens | `src/styles/globals.css` |
-| `drizzle/` + `drizzle.config.ts` | Generated migrations (one: `0000_flat_lady_vermin`) + kit config | `drizzle/meta/_journal.json` |
-| `e2e/` + `playwright.config.ts` | Playwright E2E smoke specs (auto-starts dev server) | `e2e/smoke.spec.ts` |
+| `drizzle/` + `drizzle.config.ts` | Migrations (`0000_flat_lady_vermin.sql` initial schema; `0001_optional_organization.sql` adds/backfills `question.organization_id` and makes organization_id nullable on set/type/level) + kit config | `drizzle/meta/_journal.json` |
+| `e2e/` + `playwright.config.ts` | Playwright E2E specs (`smoke`, `accounts`, `permissions`; auto-starts dev server) | `e2e/smoke.spec.ts`, `e2e/helpers.ts` |
 | `vitest.config.ts` + `vitest.setup.ts` | Unit test runner config (alias `~` → `src`, dummy env seeding) | `vitest.config.ts` |
 | `docs/` | This documentation set (+ scan artifact `.codebase-scan.txt`) | directory listing |
 | `public/` | Static assets (`compound.png` logo/favicon) | directory listing |

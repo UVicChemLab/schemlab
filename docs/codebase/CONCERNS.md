@@ -80,7 +80,7 @@
    leftover schema from an abandoned design (see commented-out `answerid` FK on
    `questions`); answers live inline on `questions.answer` as SMILES strings. Table
    kept; drop in a future migration if unwanted.
-6. ~~Add test coverage?~~ **Resolved: implemented.** Vitest (50 unit/action tests) +
+6. ~~Add test coverage?~~ **Resolved: implemented.** Vitest (51 unit/action tests) +
    Playwright E2E (30 specs: smoke, account lifecycle for all roles, permission
    matrix, manage CRUD, question editor) - see `docs/codebase/TESTING.md`.
 
@@ -93,5 +93,6 @@
 - `src/server/auth/permissions.test.ts`, `src/actions/question.test.ts`,
   `e2e/smoke.spec.ts` (tests as executable evidence)
 - `src/lib/mail.ts` + `src/components/sketcher/editor.tsx` (env-configurable domains)
-- `drizzle/0000_flat_lady_vermin.sql`, `src/server/db/calls/auth.ts` (role provisioning)
+- `drizzle/0000_flat_lady_vermin.sql`, `drizzle/0001_optional_organization.sql`,
+  `src/server/db/calls/auth.ts` (role provisioning, optional organization schema)
 - `git log` recent history (modernization churn) referenced via scan output

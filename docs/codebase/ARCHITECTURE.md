@@ -80,9 +80,10 @@ Browser → src/proxy.ts (auth guard: public/auth/api route classification)
   are plain server modules (not `"use server"` endpoints). Matrix semantics: admins are
   unrestricted; instructor/student may update/delete questions, sets, types and levels
   **only when they created them**; **orgAdmins manage any content within organizations
-  they administer** - rows carry `organizationId` (questions denormalize it from their
-  set), and `OrgRole` in the JWT carries `organizationId` so `isOrgAdminOf()` works
-  client- and server-side
+  they administer** - rows carry a nullable `organizationId` (questions denormalize it
+  from their set) so users without an organization can still create sets/types/levels/
+  questions, and `OrgRole` in the JWT carries `organizationId` so `isOrgAdminOf()` works
+  client- and server-side (org-less rows are managed by their creator or an admin)
 - **Solution-reveal action is callable directly** - `getQuestionSolutionAction` returns
   the SMILES to anyone who calls it; attempts are client-tracked. Accepted trade-off
   for a practice tool with eventual reveal (team decision)
