@@ -1,21 +1,25 @@
 import { getCurrentUser } from "~/actions/profile";
-import { getAllLevels, getAllLevelsForUser } from "~/server/db/calls/crud";
-import { getAllOrganizations, getAllUserOrganizations } from "~/server/db/calls/auth";
+import { getAllLevels } from "~/server/db/calls/crud";
+import {
+  getAllOrganizations,
+  getAllUserOrganizations,
+} from "~/server/db/calls/auth";
+import { hasPermission } from "~/server/auth/permissions";
 import ManageLevel from "~/components/level/ManageLevel";
-import type { Organization, Level } from "~/server/db/schema";
-import { Role } from "~/lib/types";
 
 export default async function ManageLevelsPage() {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const isAdmin = user.currentOrgRole.roleName === Role.ADMIN;
-  const [userOrgs, userLevels] = await Promise.all([
-    isAdmin
+  const [userOrgs, allLevels] = await Promise.all([
+    hasPermission(user, "organizations", "view")
       ? getAllOrganizations()
       : getAllUserOrganizations(user.id),
-    isAdmin ? getAllLevels() : getAllLevelsForUser(user.id),
+    getAllLevels(),
   ]);
+  const userLevels = allLevels.filter((level) =>
+    hasPermission(user, "levels", "update", level),
+  );
 
   return (
     <ManageLevel

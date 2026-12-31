@@ -100,14 +100,33 @@ export const authConfig = {
       return session;
     },
     async jwt({ token, trigger, session, account, user }) {
-      if (trigger === "update") {
-        // eslint-disable-next-line
-        token.name = session.user.name; // eslint-disable-next-line
-        token.email = session.user.email; // eslint-disable-next-line
-        token.isTwoFactorEnabled = session.user.isTwoFactorEnabled; // eslint-disable-next-line
-        token.isOAuth = session.user.isOAuth; // eslint-disable-next-line
-        token.orgRoles = session.user.orgRoles; // eslint-disable-next-line
-        token.currentOrgRole = session.user.currentOrgRole;
+      if (trigger === "update" && token.id) {
+        // Refresh identity fields and org roles from the database rather than
+        // trusting the client payload (profile/org actions just mutated them).
+        const dbUser = await getUserById(token.id);
+        if (dbUser) {
+          token.name = dbUser.name;
+          token.email = dbUser.email;
+          token.isTwoFactorEnabled = dbUser.isTwoFactorEnabled;
+        }
+        const orgRoles = await getUserOrganizationRoles(token.id);
+        if (orgRoles.length > 0) {
+          token.orgRoles = orgRoles;
+          // Preserve the user's current organization when it is still valid
+          // (e.g. the navbar org switcher passes its selection through).
+          const requested = (
+            session as
+              | { user?: { currentOrgRole?: { organizationUniqueName?: string } } }
+              | undefined
+          )?.user?.currentOrgRole?.organizationUniqueName;
+          const previous = token.currentOrgRole?.organizationUniqueName;
+          const matchName = requested ?? previous;
+          token.currentOrgRole =
+            orgRoles.find(
+              (orgRole) =>
+                orgRole.organizationUniqueName === matchName,
+            ) ?? orgRoles[0] ?? defaultOrgRole;
+        }
       } else if (user?.id) {
         token.id = user.id;
         if (account?.provider === "credentials") {

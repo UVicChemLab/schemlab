@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   AnswerSchema,
   LoginSchema,
+  ProfileSchema,
   RegisterSchema,
   SetSchema,
 } from "./formSchemas";
@@ -86,6 +87,48 @@ describe("SetSchema", () => {
       time: { hours: 0, minutes: 0, seconds: 0 },
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("ProfileSchema", () => {
+  it("treats empty password, email and organization fields as unchanged", () => {
+    const result = ProfileSchema.safeParse({
+      name: "New Name",
+      email: "student@example.com",
+      password: "",
+      newPassword: "",
+      organization: "",
+      isTwoFactorEnabled: false,
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.name).toBe("New Name");
+      expect(result.data.password).toBeUndefined();
+      expect(result.data.newPassword).toBeUndefined();
+      expect(result.data.organization).toBeUndefined();
+    }
+  });
+
+  it("still requires both password fields when changing password", () => {
+    expect(
+      ProfileSchema.safeParse({ password: "abcdef", newPassword: "" }).success,
+    ).toBe(false);
+    expect(
+      ProfileSchema.safeParse({ password: "", newPassword: "abcdef" }).success,
+    ).toBe(false);
+    expect(
+      ProfileSchema.safeParse({ password: "abcdef", newPassword: "ghijkl" })
+        .success,
+    ).toBe(true);
+  });
+
+  it("rejects short passwords and invalid emails", () => {
+    expect(
+      ProfileSchema.safeParse({ password: "abc", newPassword: "def" }).success,
+    ).toBe(false);
+    expect(ProfileSchema.safeParse({ email: "not-an-email" }).success).toBe(
+      false,
+    );
   });
 });
 

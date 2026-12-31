@@ -2,12 +2,11 @@
 
 
 import { toast } from "sonner";
-import type React from "react";
+import { useState, type ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
   DialogTrigger,
-  DialogClose,
   DialogHeader,
   DialogFooter,
   DialogTitle,
@@ -51,13 +50,14 @@ const TypeDialog = ({
   userQuestionTypes$,
   userOrgs$,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   action: "create" | "update";
   qType?: QuestionType;
   userQuestionTypes$: Observable<QuestionType[]>;
   userOrgs$: Observable<Organization[]>;
 }) => {
-    const qTypeForm = useForm<z.input<typeof QuestionTypeSchema>, unknown, z.output<typeof QuestionTypeSchema>>({
+  const [open, setOpen] = useState(false);
+  const qTypeForm = useForm<z.input<typeof QuestionTypeSchema>, unknown, z.output<typeof QuestionTypeSchema>>({
     resolver: zodResolver(QuestionTypeSchema),
     defaultValues: {
       id: qType?.id ?? 0,
@@ -75,7 +75,19 @@ const TypeDialog = ({
   function onSubmit(values: z.output<typeof QuestionTypeSchema>) {
     const qTypeAction =
       action === "create" ? createTypeAction : updateTypeAction;
-    qTypeAction(values)
+    const payload =
+      action === "update" && qType
+        ? {
+            ...values,
+            id: qType.id ?? values.id,
+            organization:
+              values.organization ||
+              (qType.organizationId != null
+                ? qType.organizationId.toString()
+                : ""),
+          }
+        : values;
+    qTypeAction(payload)
       .then((res) => {
         if (res?.success && "type" in res) {
           if (action !== "update") {
@@ -92,6 +104,8 @@ const TypeDialog = ({
             }
           }
           toast.success(res.message);
+          qTypeForm.reset();
+          setOpen(false);
         } else {
           toast.error(res?.message ?? "Something went wrong");
         }
@@ -99,11 +113,10 @@ const TypeDialog = ({
       .catch(() => {
         toast.error("Something went wrong");
       });
-    qTypeForm.reset();
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -243,11 +256,9 @@ const TypeDialog = ({
               />
             </div>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button type="submit" className="mt-4">
-                  Save
-                </Button>
-              </DialogClose>
+              <Button type="submit" className="mt-4">
+                Save
+              </Button>
             </DialogFooter>
           </form>
         </Form>

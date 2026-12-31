@@ -2,12 +2,11 @@
 
 
 import { toast } from "sonner";
-import type React from "react";
+import { useState, type ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
   DialogTrigger,
-  DialogClose,
   DialogHeader,
   DialogFooter,
   DialogTitle,
@@ -35,8 +34,9 @@ import {
   updateOrganizationAction,
 } from "~/actions/organization";
 import { type Organization } from "~/server/db/schema";
-import { type OrgRole, Role, type ExtendedUser } from "~/lib/types";
+import { Role, type ExtendedUser } from "~/lib/types";
 import { type Observable } from "@legendapp/state";
+import { useSession } from "next-auth/react";
 
 const OrganizationDialog = ({
   children,
@@ -45,12 +45,14 @@ const OrganizationDialog = ({
   user$,
   userOrganizations$,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   action: "create" | "update";
   org?: Organization;
   user$: Observable<ExtendedUser>;
   userOrganizations$: Observable<Organization[]>;
 }) => {
+  const [open, setOpen] = useState(false);
+  const { update } = useSession();
   const organizationForm = useForm<z.infer<typeof OrganizationSchema>>({
     resolver: zodResolver(OrganizationSchema),
     defaultValues: {
@@ -65,7 +67,13 @@ const OrganizationDialog = ({
     function onSubmit(values: z.infer<typeof OrganizationSchema>) {
     const orgAction =
       action === "create" ? createOrganizationAction : updateOrganizationAction;
-    orgAction(values)
+    // The unique name is disabled when updating, so react-hook-form omits it
+    // from the submitted values; fall back to the row being edited.
+    const payload =
+      action === "update" && org
+        ? { ...values, uniqueName: org.uniqueName }
+        : values;
+    orgAction(payload)
       .then((res) => {
         if (res?.success && "organization" in res) {
           toast.success(res.message);
@@ -78,26 +86,17 @@ const OrganizationDialog = ({
                 roleName: Role.ORGADMIN,
               });
             }
-          } else {
-            if (res.organization) {
-              const userOrgs = userOrganizations$.get();
-              const orgIdx = userOrgs.findIndex(
-                (org) => org.id === res.organization.id,
-              );
-              userOrganizations$[orgIdx]?.set(res.organization);
-              const orgRoles = user$.orgRoles.get();
-              const orgRoleIdx = orgRoles.findIndex(
-                (orgRole) =>
-                  orgRole.organizationUniqueName ===
-                  res.organization.uniqueName,
-              );
-              user$.orgRoles[orgRoleIdx]?.set({
-                organizationId: res.organization.id ?? null,
-                organizationUniqueName: res.organization.uniqueName,
-                roleName: Role.ORGADMIN,
-              });
-            }
+          } else if (res.organization) {
+            const userOrgs = userOrganizations$.get();
+            const orgIdx = userOrgs.findIndex(
+              (org) => org.id === res.organization.id,
+            );
+            userOrganizations$[orgIdx]?.set(res.organization);
           }
+          organizationForm.reset();
+          setOpen(false);
+          // Refresh the JWT so the navbar org switcher/roles survive reloads.
+          update({}).catch(() => undefined);
         } else {
           toast.error(res?.message ?? "Something went wrong");
         }
@@ -105,11 +104,10 @@ const OrganizationDialog = ({
       .catch(() => {
         toast.error("Something went wrong");
       });
-    organizationForm.reset();
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -194,11 +192,9 @@ const OrganizationDialog = ({
               />
             </div>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button type="submit" className="mt-4">
-                  Save
-                </Button>
-              </DialogClose>
+              <Button type="submit" className="mt-4">
+                Save
+              </Button>
             </DialogFooter>
           </form>
         </Form>

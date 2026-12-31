@@ -31,7 +31,7 @@ import CardWrapper from "~/components/auth/card-wrapper";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import { FormError } from "~/components/ui/form-error";
-import { FormSucess } from "~/components/ui/form-success";
+import { FormSuccess } from "~/components/ui/form-success";
 import { register } from "~/actions/register";
 import { Memo } from "@legendapp/state/react";
 import { observable, observe } from "@legendapp/state";
@@ -81,7 +81,7 @@ const RegisterForm = () => {
         .then((data) => {
           observe(() => {
             if (data.error) setError(() => data.error);
-            else if (data.sucess) setSuccess(() => data.sucess);
+            else if (data.success) setSuccess(() => data.success);
           });
         })
         .catch(() => setError("Something went wrong!"));
@@ -277,7 +277,7 @@ const RegisterForm = () => {
             />
           </div>
           <FormError message={error} />
-          <FormSucess message={success} />
+          <FormSuccess message={success} />
           <Button disabled={isPending} type="submit" className="w-full">
             Create an account
           </Button>

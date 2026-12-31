@@ -110,7 +110,7 @@ export const login = async (
       redirectTo: callbackUrl ?? DEFAULT_LOGIN_REDIRECT,
     });
 
-    return { success: "Login Sucess!" };
+    return { success: "Login successful!" };
   } catch (e) {
     if (e instanceof AuthError) {
       if (isRedirectError(e)) {

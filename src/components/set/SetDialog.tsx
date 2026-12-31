@@ -2,12 +2,11 @@
 
 
 import { toast } from "sonner";
-import type React from "react";
+import { useState, type ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
   DialogTrigger,
-  DialogClose,
   DialogHeader,
   DialogFooter,
   DialogTitle,
@@ -51,13 +50,14 @@ const SetDialog = ({
   userSets$,
   userOrgs$,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   action: "create" | "update";
   set?: Set;
   userSets$: Observable<Set[]>;
   userOrgs$: Observable<Organization[]>;
 }) => {
-    const setForm = useForm<z.input<typeof SetSchema>, unknown, z.output<typeof SetSchema>>({
+  const [open, setOpen] = useState(false);
+  const setForm = useForm<z.input<typeof SetSchema>, unknown, z.output<typeof SetSchema>>({
     resolver: zodResolver(SetSchema),
     defaultValues: {
       id: set?.id ?? 0,
@@ -75,7 +75,19 @@ const SetDialog = ({
 
   function onSubmit(values: z.output<typeof SetSchema>) {
     const setAction = action === "create" ? createSetAction : updateSetAction;
-    setAction(values)
+    const payload =
+      action === "update" && set
+        ? {
+            ...values,
+            id: set.id ?? values.id,
+            organization:
+              values.organization ||
+              (set.organizationId != null
+                ? set.organizationId.toString()
+                : ""),
+          }
+        : values;
+    setAction(payload)
       .then((res) => {
         if (res?.success && "set" in res) {
           if (action !== "update") {
@@ -92,6 +104,8 @@ const SetDialog = ({
             }
           }
           toast.success(res.message);
+          setForm.reset();
+          setOpen(false);
         } else {
           toast.error(res?.message ?? "Something went wrong");
         }
@@ -99,11 +113,10 @@ const SetDialog = ({
       .catch(() => {
         toast.error("Something went wrong");
       });
-    setForm.reset();
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -243,11 +256,9 @@ const SetDialog = ({
               />
             </div>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button type="submit" className="mt-4">
-                  Save
-                </Button>
-              </DialogClose>
+              <Button type="submit" className="mt-4">
+                Save
+              </Button>
             </DialogFooter>
           </form>
         </Form>

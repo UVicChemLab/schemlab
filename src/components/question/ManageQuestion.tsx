@@ -1,6 +1,5 @@
 "use client";
 
-
 import { toast } from "sonner";
 import React from "react";
 import { useProfile } from "~/components/profile-provider";
@@ -17,10 +16,12 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
-import { Pencil, Trash, Plus } from "lucide-react";
+import { ConfirmDeleteButton } from "~/components/ui/confirm-delete-button";
+import { Pencil, Plus } from "lucide-react";
 import Link from "next/link";
-import { DEFAULT_LOGIN_REDIRECT } from "~/lib/routes";
 import { deleteQuestionAction } from "~/actions/question";
+
+const QUESTION_ROUTE = "/app/question";
 
 const ManageQuestion = ({
   id,
@@ -29,7 +30,7 @@ const ManageQuestion = ({
   id: string;
   userQuestions: Question[];
 }) => {
-    const user$ = useProfile();
+  const user$ = useProfile();
   const userQuestions$ = useObservable<Question[]>(userQuestions);
 
   const deleteQuestion = async (questionId: number | undefined) => {
@@ -37,11 +38,11 @@ const ManageQuestion = ({
     deleteQuestionAction(questionId)
       .then((res) => {
         if (res?.success && "question" in res) {
-          const userQuestions = userQuestions$.get();
-          const questionIdx = userQuestions.findIndex(
-            (question) => question.id === res.question?.id,
+          userQuestions$.set(
+            userQuestions$
+              .get()
+              .filter((question) => question.id !== res.question?.id),
           );
-          userQuestions$[questionIdx]?.delete();
           toast.success(res.message);
         } else {
           toast.error(res?.message ?? "Something went wrong");
@@ -59,7 +60,7 @@ const ManageQuestion = ({
           userQuestions$.get().map(
             (question) =>
               hasPermission(user$.get(), "questions", "view", question) && (
-                <Card key={question.id}>
+                <Card key={question.id} data-testid="manage-card">
                   <CardHeader>
                     <CardTitle>{question.number}</CardTitle>
                     <CardDescription>{question.desc ?? ""}</CardDescription>
@@ -73,13 +74,18 @@ const ManageQuestion = ({
                         "update",
                         question,
                       ) && (
-                        <Link
-                          href={`${DEFAULT_LOGIN_REDIRECT}/question?action=update&question=${question.id}`}
+                        <Button
+                          variant={"ghost"}
+                          asChild
+                          data-testid="edit-btn"
+                          aria-label={`Edit question ${question.number}`}
                         >
-                          <Button variant={"ghost"}>
+                          <Link
+                            href={`${QUESTION_ROUTE}?action=update&question=${question.id}`}
+                          >
                             <Pencil width={20} />
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                       )}
                       {hasPermission(
                         user$.get(),
@@ -87,12 +93,10 @@ const ManageQuestion = ({
                         "delete",
                         question,
                       ) && (
-                        <Button
-                          variant={"ghost"}
-                          onClick={() => deleteQuestion(question.id)}
-                        >
-                          <Trash width={20} />
-                        </Button>
+                        <ConfirmDeleteButton
+                          label={`question ${question.number}`}
+                          onDelete={() => deleteQuestion(question.id)}
+                        />
                       )}
                     </div>
                   </CardFooter>
@@ -104,11 +108,16 @@ const ManageQuestion = ({
       <Memo>
         {() => (
           <Card>
-            <Link href={`${DEFAULT_LOGIN_REDIRECT}/question?action=create`}>
-              <Button className="h-full w-full">
+            <Button
+              className="h-full w-full"
+              asChild
+              data-testid="create-btn"
+              aria-label="Create question"
+            >
+              <Link href={`${QUESTION_ROUTE}?action=create`}>
                 <Plus />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </Card>
         )}
       </Memo>

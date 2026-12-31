@@ -17,7 +17,7 @@ import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import CardWrapper from "~/components/auth/card-wrapper";
 import { FormError } from "~/components/ui/form-error";
-import { FormSucess } from "~/components/ui/form-success";
+import { FormSuccess } from "~/components/ui/form-success";
 import { reset } from "~/actions/reset";
 
 const ResetForm = () => {
@@ -76,7 +76,7 @@ const ResetForm = () => {
             />
           </div>
           <FormError message={error} />
-          <FormSucess message={success} />
+          <FormSuccess message={success} />
           <Button disabled={isPending} type="submit" className="w-full">
             Send reset email
           </Button>

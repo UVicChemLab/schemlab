@@ -2,12 +2,11 @@
 
 
 import { toast } from "sonner";
-import type React from "react";
+import { useState, type ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
   DialogTrigger,
-  DialogClose,
   DialogHeader,
   DialogFooter,
   DialogTitle,
@@ -51,13 +50,14 @@ const TypeDialog = ({
   userLevels$,
   userOrgs$,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   action: "create" | "update";
   level?: Level;
   userLevels$: Observable<Level[]>;
   userOrgs$: Observable<Organization[]>;
 }) => {
-    const levelForm = useForm<z.input<typeof LevelSchema>, unknown, z.output<typeof LevelSchema>>({
+  const [open, setOpen] = useState(false);
+  const levelForm = useForm<z.input<typeof LevelSchema>, unknown, z.output<typeof LevelSchema>>({
     resolver: zodResolver(LevelSchema),
     defaultValues: {
       id: level?.id ?? 0,
@@ -75,7 +75,19 @@ const TypeDialog = ({
   function onSubmit(values: z.output<typeof LevelSchema>) {
     const levelAction =
       action === "create" ? createLevelAction : updateLevelAction;
-    levelAction(values)
+    const payload =
+      action === "update" && level
+        ? {
+            ...values,
+            id: level.id ?? values.id,
+            organization:
+              values.organization ||
+              (level.organizationId != null
+                ? level.organizationId.toString()
+                : ""),
+          }
+        : values;
+    levelAction(payload)
       .then((res) => {
         if (res?.success && "level" in res) {
           if (action !== "update") {
@@ -92,6 +104,8 @@ const TypeDialog = ({
             }
           }
           toast.success(res.message);
+          levelForm.reset();
+          setOpen(false);
         } else {
           toast.error(res?.message ?? "Something went wrong");
         }
@@ -99,11 +113,10 @@ const TypeDialog = ({
       .catch(() => {
         toast.error("Something went wrong");
       });
-    levelForm.reset();
   }
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -243,11 +256,9 @@ const TypeDialog = ({
               />
             </div>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button type="submit" className="mt-4">
-                  Save
-                </Button>
-              </DialogClose>
+              <Button type="submit" className="mt-4">
+                Save
+              </Button>
             </DialogFooter>
           </form>
         </Form>

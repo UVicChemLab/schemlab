@@ -65,6 +65,18 @@ export const setUserEmailVerified = async (id: string, email: string) => {
     .where(eq(users.id, id));
 };
 
+/**
+ * Changes the account email and marks it unverified. The verification email's
+ * token identifier is the new address, so clicking the link finds this user
+ * and re-verifies them.
+ */
+export const setPendingUserEmail = async (id: string, email: string) => {
+  return await db
+    .update(users)
+    .set({ email, emailVerified: null })
+    .where(eq(users.id, id));
+};
+
 export const changePassword = async (id: string, password: string) => {
   return await db.update(users).set({ password }).where(eq(users.id, id));
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState } from "react";
 import { useSession } from "next-auth/react";
 import type * as z from "zod";
 import { useForm } from "react-hook-form";
@@ -43,23 +43,27 @@ import {
 } from "~/components/ui/popover";
 import { Input } from "~/components/ui/input";
 import { FormError } from "~/components/ui/form-error";
-import { FormSucess } from "~/components/ui/form-success";
-import { Memo, useEffectOnce, observer } from "@legendapp/state/react";
+import { FormSuccess } from "~/components/ui/form-success";
+import {
+  Memo,
+  useEffectOnce,
+  observer,
+  useObservable,
+} from "@legendapp/state/react";
 import { useProfile } from "~/components/profile-provider";
 import { Badge } from "~/components/ui/badge";
-import { observable } from "@legendapp/state";
 import { cn } from "~/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { type Organization } from "~/server/db/schema";
 import { getJoinableOrganizationsAction } from "~/actions/organization";
 
 const ProfilePage = () => {
-  const [isPending, startTransition] = useTransition();
-  const error$ = observable<string | undefined>();
-  const success$ = observable<string | undefined>();
+  const [isPending, setIsPending] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+  const [success, setSuccess] = useState<string | undefined>();
   const { update } = useSession();
   const user$ = useProfile();
-  const organizations$ = observable<Organization[]>([]);
+  const organizations$ = useObservable<Organization[]>([]);
 
   useEffectOnce(() => {
     const fetchOrganizations = async () => {
@@ -74,7 +78,11 @@ const ProfilePage = () => {
     });
   });
 
-  const form = useForm<z.infer<typeof ProfileSchema>>({
+  const form = useForm<
+    z.input<typeof ProfileSchema>,
+    unknown,
+    z.output<typeof ProfileSchema>
+  >({
     resolver: zodResolver(ProfileSchema),
     defaultValues: {
       name: user$.name.get() || "",
@@ -85,19 +93,44 @@ const ProfilePage = () => {
     },
   });
 
-  const onSubmit = (values: z.infer<typeof ProfileSchema>) => {
-    startTransition(() => {
-      profile(values)
-        .then((data) => {
-          if (data?.error) {
-            error$.set(data.error);
-          } else if (data?.success) {
-            update().catch((e) => console.error(e));
-            success$.set(data.success);
-          }
-        })
-        .catch(() => error$.set("Something went wrong!"));
-    });
+  const onSubmit = (values: z.output<typeof ProfileSchema>) => {
+    setError(undefined);
+    setSuccess(undefined);
+    setIsPending(true);
+    profile(values)
+      .then((data) => {
+        setIsPending(false);
+        if (data?.error) {
+          setError(data.error);
+        } else if (data?.success) {
+          setSuccess(data.success);
+          form.setValue("password", "");
+          form.setValue("newPassword", "");
+          form.setValue("organization", undefined);
+          // Re-read the session from the database so updated name/email/org
+          // roles show up in the navbar/profile without a re-login. Do this
+          // after reporting success so a slow refresh never hides feedback.
+          update({})
+            .then((newSession) => {
+              if (newSession?.user) {
+                user$.name.set(newSession.user.name);
+                user$.email.set(newSession.user.email);
+                user$.orgRoles.set(newSession.user.orgRoles);
+                user$.currentOrgRole.set(newSession.user.currentOrgRole);
+                form.setValue("name", newSession.user.name ?? "");
+                form.setValue("email", newSession.user.email ?? "");
+              }
+            })
+            .catch(() => {
+              // The profile change itself succeeded; a stale session view can
+              // be refreshed by reloading the page.
+            });
+        }
+      })
+      .catch(() => {
+        setIsPending(false);
+        setError("Something went wrong!");
+      });
   };
 
   return (
@@ -326,8 +359,8 @@ const ProfilePage = () => {
                 )}
               </Memo>
             </div>
-            <FormError message={error$.get()} />
-            <FormSucess message={success$.get()} />
+            <FormError message={error} />
+            <FormSuccess message={success} />
             <Button type="submit" disabled={isPending} className="w-full">
               Save
             </Button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { Editor } from "ketcher-react";
 import { type Ketcher } from "ketcher-core";
 import { StandaloneStructServiceProvider } from "ketcher-standalone";
@@ -98,11 +99,17 @@ const SketcherEditor = ({
 }) => {
   // Indigo runs in-browser (WASM worker, bundled via ketcher-standalone) —
   // no remote structure service, works offline.
-  const structServiceProvider = new StandaloneStructServiceProvider();
+  // Ketcher reinitializes its structure service whenever this prop changes,
+  // which aborts in-flight conversions (e.g. getSmiles on submit). Keep one
+  // provider for the lifetime of the editor.
+  const structServiceProvider = useMemo(
+    () => new StandaloneStructServiceProvider(),
+    [],
+  );
 
   const router = useRouter();
 
-  const hiddenButtonsConfig = getHiddenButtonsConfig();
+  const hiddenButtonsConfig = useMemo(() => getHiddenButtonsConfig(), []);
 
   return (
     <Editor

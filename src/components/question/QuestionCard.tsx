@@ -42,7 +42,6 @@ import { capitalize } from "~/lib/utils";
 import { useSearchParams } from "next/navigation";
 import { createQuestionAction, updateQuestionAction } from "~/actions/question";
 import { useRouter } from "next/navigation";
-import { useEffectOnce } from "@legendapp/state/react";
 import type { Ketcher } from "ketcher-core";
 
 const Sketcher = dynamic(() => import("~/components/sketcher/editor"), {
@@ -61,7 +60,7 @@ const QuestionCard = ({
   sets: Set[];
   qTypes: QuestionType[];
 }) => {
-    const userSets$ = useObservable<Set[]>(sets);
+  const userSets$ = useObservable<Set[]>(sets);
   const userQTypes$ = useObservable<QuestionType[]>(qTypes);
   const userLevels$ = useObservable<Level[]>(levels);
   const ketcher$ = useObservable<Ketcher | null>(null);
@@ -76,7 +75,7 @@ const QuestionCard = ({
       question: question?.question ?? "",
       answer: question?.answer ?? "",
       level: question?.levelid.toString() ?? "",
-      type: question?.levelid.toString() ?? "",
+      type: question?.typeid.toString() ?? "",
       set: question?.setid.toString() ?? "",
     },
   });
@@ -88,6 +87,7 @@ const QuestionCard = ({
       .then((res) => {
         if (res?.success) {
           toast.success(res.message);
+          questionForm.reset();
         } else {
           toast.error(res?.message ?? "Something went wrong");
         }
@@ -95,7 +95,6 @@ const QuestionCard = ({
       .catch(() => {
         toast.error("Something went wrong");
       });
-    questionForm.reset();
   }
 
   return (
@@ -115,10 +114,9 @@ const QuestionCard = ({
                 const submitEvent = e.nativeEvent;
                 const submitButton = submitEvent.submitter as HTMLButtonElement;
                 if (submitButton?.name === "saveQuestionForm") {
-                   
                   ketcher$
                     .get()
-                    ?.getSmiles()  
+                    ?.getSmiles()
                     .then((smiles: string) => {
                       if (!smiles || smiles === "") {
                         questionForm.setValue("answer", "");
@@ -135,7 +133,7 @@ const QuestionCard = ({
                         .catch(() => {
                           console.log("error");
                         });
-                    })  
+                    })
                     .catch(() => {
                       questionForm.setValue("answer", "");
                       questionForm.setError(

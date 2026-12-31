@@ -51,14 +51,28 @@ export const NewPasswordSchema = z.object({
   }),
 });
 
+// Form inputs always submit strings; an empty field means "leave unchanged",
+// not "set this field to the empty string" (which fails the min-length rules).
 export const ProfileSchema = z
   .object({
     name: z.optional(z.string()),
     isTwoFactorEnabled: z.optional(z.boolean()),
-    email: z.optional(z.email()),
-    password: z.optional(z.string().min(6)),
-    newPassword: z.optional(z.string().min(6)),
-    organization: z.optional(z.string()),
+    email: z
+      .union([z.literal(""), z.email()])
+      .optional()
+      .transform((value) => (value === "" ? undefined : value)),
+    password: z
+      .union([z.literal(""), z.string().min(6)])
+      .optional()
+      .transform((value) => (value === "" ? undefined : value)),
+    newPassword: z
+      .union([z.literal(""), z.string().min(6)])
+      .optional()
+      .transform((value) => (value === "" ? undefined : value)),
+    organization: z
+      .union([z.literal(""), z.string()])
+      .optional()
+      .transform((value) => (value === "" ? undefined : value)),
   })
   .refine(
     (data) => {

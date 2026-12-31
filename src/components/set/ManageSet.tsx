@@ -19,7 +19,8 @@ import { Button } from "~/components/ui/button";
 import { hasPermission } from "~/server/auth/permissions";
 import { deleteSetAction } from "~/actions/set";
 import SetDialog from "./SetDialog";
-import { Pencil, Trash, Plus } from "lucide-react";
+import { ConfirmDeleteButton } from "~/components/ui/confirm-delete-button";
+import { Pencil, Plus } from "lucide-react";
 
 const ManageSet = ({
   id,
@@ -59,7 +60,7 @@ const ManageSet = ({
           userSets$.get().map(
             (set) =>
               hasPermission(user$.get(), "sets", "view", set) && (
-                <Card key={set.id}>
+                <Card key={set.id} data-testid="manage-card">
                   <CardHeader>
                     <CardTitle>{set.name}</CardTitle>
                     <CardDescription>{set.desc}</CardDescription>
@@ -85,18 +86,20 @@ const ManageSet = ({
                             userSets$={userSets$}
                             userOrgs$={userOrgs$}
                           >
-                            <Button variant={"ghost"}>
+                            <Button
+                              variant={"ghost"}
+                              data-testid="edit-btn"
+                              aria-label={`Edit set ${set.name}`}
+                            >
                               <Pencil width={10} />
                             </Button>
                           </SetDialog>
                         )}
                         {hasPermission(user$.get(), "sets", "delete", set) && (
-                          <Button
-                            variant={"ghost"}
-                            onClick={() => deleteSet(set.id)}
-                          >
-                            <Trash width={10} />
-                          </Button>
+                          <ConfirmDeleteButton
+                            label={`set ${set.name}`}
+                            onDelete={() => deleteSet(set.id)}
+                          />
                         )}
                       </div>
                     </div>
@@ -114,7 +117,11 @@ const ManageSet = ({
             userOrgs$={userOrgs$}
           >
             <Card>
-              <Button className="h-full w-full">
+              <Button
+                className="h-full w-full"
+                data-testid="create-btn"
+                aria-label="Create question set"
+              >
                 <Plus />
               </Button>
             </Card>
