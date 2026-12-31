@@ -1,21 +1,21 @@
 # ChemPuzz
 
 An open-source interactive chemistry practice platform. Students sharpen their
-chemistry skills by answering questions — many of them by drawing molecular
-structures in the browser — while universities and labs author and organize the
+chemistry skills by answering questions - many of them by drawing molecular
+structures in the browser - while universities and labs author and organize the
 question banks behind them.
 
 ## Features
 
-- **Practice flow** — browse question sets, draw answers with an embedded
+- **Practice flow** - browse question sets, draw answers with an embedded
   chemical structure editor (Ketcher), get instant SMILES-based feedback,
   attempt tracking, and solution reveal after five tries
-- **Organizations** — universities/labs manage their own question sets, levels
+- **Organizations** - universities/labs manage their own question sets, levels
   and question types with role-based permissions (admin / org admin /
   instructor / student)
-- **Rich question authoring** — questions written in a Tiptap rich-text editor
+- **Rich question authoring** - questions written in a Tiptap rich-text editor
   with image upload support (UploadThing)
-- **Authentication** — email/password with verification, GitHub & Google OAuth,
+- **Authentication** - email/password with verification, GitHub & Google OAuth,
   password reset and two-factor scaffolding (Auth.js v5)
 
 ## Tech stack
@@ -36,9 +36,9 @@ question banks behind them.
 
 ### Prerequisites
 
-- [mise](https://mise.jdx.dev/installing-mise.html) — runtime manager
-- [Docker](https://docs.docker.com/get-docker/) — for the local database
-- (Optional) [bun](https://bun.sh) installed directly if you prefer — mise can
+- [mise](https://mise.jdx.dev/installing-mise.html) - runtime manager
+- [Docker](https://docs.docker.com/get-docker/) - for the local database
+- (Optional) [bun](https://bun.sh) installed directly if you prefer - mise can
   install/pin it for you
 
 ### Setup
@@ -60,11 +60,11 @@ mise run db-sync
 
 `mise run db-sync` dumps production (via `PROD_DATABASE_URL`, the **direct**
 Neon endpoint, added to `mise.local.toml`) and restores it locally. The local
-dev DB then contains real user emails, password hashes and OAuth tokens —
+dev DB then contains real user emails, password hashes and OAuth tokens -
 keep it on your machine and never commit or share dumps.
 
 Then fill in `mise.local.toml` (created from `mise.local.toml.example` by
-`mise run setup`) with your real credentials — see the environment variables
+`mise run setup`) with your real credentials - see the environment variables
 table below. **This is the single local secrets file** (gitignored). Run
 commands through mise tasks so the variables are always present.
 
@@ -121,4 +121,4 @@ Issues and pull requests are welcome. Please run `mise run lint` and
 
 ## License
 
-Open source — see the repository for licensing details.
+Open source - see the repository for licensing details.

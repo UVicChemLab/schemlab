@@ -36,7 +36,7 @@ yarn-error.log*
 .env
 .env*.local
 
-# mise local overrides (may contain secrets — never commit)
+# mise local overrides (may contain secrets - never commit)
 mise.local.toml
 mise.*.local.toml
 

@@ -1,5 +1,5 @@
 // Server-only module: imported by actions only. Deliberately NOT marked
-// "use server" — these helpers must not become network-callable endpoints.
+// "use server" - these helpers must not become network-callable endpoints.
 import { db } from "~/server/db";
 import { eq, and } from "drizzle-orm";
 import {

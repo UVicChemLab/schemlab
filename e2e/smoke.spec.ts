@@ -62,7 +62,7 @@ test.describe("practice flow", () => {
     ).toBeVisible();
 
     // Security regression: the SMILES answer must never be serialized to the
-    // client payload — checking happens in a server action.
+    // client payload - checking happens in a server action.
     const content = await page.content();
     if (answer) {
       expect(content).not.toContain(answer);

@@ -97,7 +97,7 @@ const SketcherEditor = ({
   ketcher$: Observable<Ketcher | null>;
   initialContent?: string;
 }) => {
-  // Indigo runs in-browser (WASM worker, bundled via ketcher-standalone) —
+  // Indigo runs in-browser (WASM worker, bundled via ketcher-standalone) -
   // no remote structure service, works offline.
   // Ketcher reinitializes its structure service whenever this prop changes,
   // which aborts in-flight conversions (e.g. getSmiles on submit). Keep one

@@ -49,7 +49,7 @@
 
 - Error strategy: DB/action layers **return** result objects
   (`{success: boolean, message: string, ...entity}`) rather than throwing; caught
-  errors are stringified into `message` (including raw `e.message` — see CONCERNS.md);
+  errors are stringified into `message` (including raw `e.message` - see CONCERNS.md);
   auth actions return `{error}` / `{success}` strings
 - UI layer: sonner toasts (`toast.success`/`toast.error`); forms use shadcn
   `FormMessage`/`FormError`/`FormSucess` components; global `src/app/error.tsx` +
@@ -61,7 +61,7 @@
 
 ### 5) Testing Conventions
 
-- Test file naming/location rule: none — no tests exist in the repository
+- Test file naming/location rule: none - no tests exist in the repository
 - Mocking strategy norm: N/A (see TESTING.md)
 - Coverage expectation: none configured
 

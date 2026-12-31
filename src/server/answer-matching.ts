@@ -3,8 +3,8 @@
  *
  * Answers are SMILES strings authored by instructors. String equality alone is
  * too strict: equivalent drawings can serialize differently (Kekulé vs
- * aromatic, ring-closure ordering, etc.), so we compare the InChIKey — a
- * canonical hash computed from the molecular structure — and fall back to a
+ * aromatic, ring-closure ordering, etc.), so we compare the InChIKey - a
+ * canonical hash computed from the molecular structure - and fall back to a
  * trimmed string match if Indigo cannot process either side.
  */
 import factory from "indigo-ketcher";

@@ -17,23 +17,23 @@
 
 | Store | Role | Access layer | Key risk | Evidence |
 |-------|------|--------------|----------|----------|
-| PostgreSQL (docker container locally; Neon in deployed envs) | System of record | Drizzle ORM over postgres.js, single cached connection (pool sized for serverless, `prepare: false` for the Neon transaction-mode pooler) | Connection string in `mise.local.toml` / Vercel env — use Neon's pooled connection string; local schema changes go through `db:push`, and deployed databases must have `drizzle/0001_optional_organization.sql` applied (adds/backfills `question.organization_id`, makes `organization_id` nullable on set/type/level). Older initial schema lives in `drizzle/0000_flat_lady_vermin.sql` | `src/server/db/index.ts`, `drizzle/`, `drizzle/meta/_journal.json` |
+| PostgreSQL (docker container locally; Neon in deployed envs) | System of record | Drizzle ORM over postgres.js, single cached connection (pool sized for serverless, `prepare: false` for the Neon transaction-mode pooler) | Connection string in `mise.local.toml` / Vercel env - use Neon's pooled connection string; local schema changes go through `db:push`, and deployed databases must have `drizzle/0001_optional_organization.sql` applied (adds/backfills `question.organization_id`, makes `organization_id` nullable on set/type/level). Older initial schema lives in `drizzle/0000_flat_lady_vermin.sql` | `src/server/db/index.ts`, `drizzle/`, `drizzle/meta/_journal.json` |
 
 Schema notes (verifiable from `src/server/db/schema.ts`): Auth.js tables (`user`,
 `account`, `verificationToken`, `authenticator`) plus domain tables (`organization`,
 `role`, `user_organization_role`, `set`, `type`, `level`, `question`, `answer`,
-`PasswordResetToken`, `TwoFactorToken`). Enums: `name` (roles — note the enum is
+`PasswordResetToken`, `TwoFactorToken`). Enums: `name` (roles - note the enum is
 literally named `name`), `visibility`. The `answer` table exists but is unused by any
 call helper; questions store their answer inline as SMILES `varchar(1024)`.
 
 ### 3) Secrets and Credentials Handling
 
-- Credential sources: `mise.local.toml` (gitignored — the single local secrets file,
+- Credential sources: `mise.local.toml` (gitignored - the single local secrets file,
   auto-loaded by mise and injected into every `mise run` task; template:
   `mise.local.toml.example`), validated at import time by `src/env.js`
   (`@t3-oss/env-nextjs` + Zod 4). Deployed environments (Vercel) set the same
   variables in the dashboard; `package.json` `engines.node` pins Node 26 there.
-- Hardcoding checks: none remaining — the email link domain is `env.APP_URL`
+- Hardcoding checks: none remaining - the email link domain is `env.APP_URL`
   (optional with a production default). The Ketcher editor no longer calls any
   remote structure service: Indigo runs in-browser as WASM via
   `ketcher-standalone` (`StandaloneStructServiceProvider`), so SMILES
@@ -53,7 +53,7 @@ call helper; questions store their answer inline as SMILES `varchar(1024)`.
 
 ### 5) Observability for Integrations
 
-- Logging around external calls: minimal — `console.log(e)` in UploadThing error
+- Logging around external calls: minimal - `console.log(e)` in UploadThing error
   callback and social sign-in catch; no structured logging
 - Metrics/tracing: none (no APM, no OpenTelemetry, no dashboard config in repo)
 - Missing visibility gaps: email delivery status,

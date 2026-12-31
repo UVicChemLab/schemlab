@@ -1,6 +1,6 @@
 /**
  * Provide dummy values so `src/env.js` validation passes when server modules
- * are imported in unit tests. No real services are contacted — DB calls are
+ * are imported in unit tests. No real services are contacted - DB calls are
  * mocked in the tests that need them.
  */
 process.env.DATABASE_URL ??= "postgresql://postgres:password@localhost:5432/test";

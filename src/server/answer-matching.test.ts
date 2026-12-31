@@ -7,7 +7,7 @@ describe("answersMatch (Indigo WASM)", () => {
   });
 
   it("matches equivalent molecules written differently (Kekulé vs aromatic)", async () => {
-    // catechol — drawn in Ketcher (v3 emits this Kekulé form)…
+    // catechol - drawn in Ketcher (v3 emits this Kekulé form)…
     expect(
       await answersMatch("C1=CC(O)=C(O)C=C1", "C1C=CC(O)=C(O)C=1"),
     ).toBe(true);

@@ -131,13 +131,13 @@ const PracticeCard = ({ question }: { question: PracticeQuestion }) => {
           });
         } else {
           toast.error("Wrong Answer!", {
-            description: `${MAX_ATTEMPTS - nextCount} attempt${MAX_ATTEMPTS - nextCount === 1 ? "" : "s"} remaining — try again!`,
+            description: `${MAX_ATTEMPTS - nextCount} attempt${MAX_ATTEMPTS - nextCount === 1 ? "" : "s"} remaining - try again!`,
           });
         }
       })
       .catch(() => {
         toast.error("Something went wrong", {
-          description: "Could not check your answer — please try again.",
+          description: "Could not check your answer - please try again.",
         });
       });
     answerForm.reset();
@@ -208,7 +208,7 @@ const PracticeCard = ({ question }: { question: PracticeQuestion }) => {
                       Question {question.number} solved!
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Nice work — your structure matched the solution.
+                      Nice work - your structure matched the solution.
                     </p>
                   </div>
                   <div className="flex w-full flex-col gap-2 sm:flex-row">

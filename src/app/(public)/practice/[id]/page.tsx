@@ -13,7 +13,7 @@ export async function generateMetadata({
   const { id } = await params;
   const question = await getQuestionById(parseInt(id));
   return {
-    title: `Question ${question?.number ?? id} — Practice`,
+    title: `Question ${question?.number ?? id} - Practice`,
   };
 }
 
@@ -22,7 +22,7 @@ const PracticeQuestionPage = async ({ params }: { params: Params }) => {
   const question = await getQuestionById(parseInt(id));
   if (!question) notFound();
 
-  // Never serialize the answer to the client — checking happens in a server
+  // Never serialize the answer to the client - checking happens in a server
   // action and the solution is only fetched via the reveal action.
   const { answer: _answer, ...safeQuestion } = question;
   return (

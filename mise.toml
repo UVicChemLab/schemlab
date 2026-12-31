@@ -1,7 +1,7 @@
 [tools]
 # Runtime & package manager pins (single source of truth)
 bun = "1.5"
-node = "26" # active LTS — matches .nvmrc
+node = "26" # active LTS - matches .nvmrc
 "github:Bhan1709/agent-launcher" = "0.4.0"
 
 [tasks.setup]

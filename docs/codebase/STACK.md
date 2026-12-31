@@ -20,10 +20,10 @@
 | next-auth | 5.0.0-beta.32 | Authentication (credentials + GitHub + Google + Resend email; JWT sessions) | `package.json`, `src/server/auth/config.ts` |
 | @auth/drizzle-adapter | ^1.11.3 | Persists Auth.js users/accounts to Postgres | `src/server/auth/config.ts` |
 | drizzle-orm | ^0.45.4 | Type-safe SQL ORM (relational query API + select builder) | `src/server/db/index.ts`, `src/server/db/schema.ts` |
-| postgres | ^3.4.5 | Postgres driver (postgres.js) — the only DB client after cleanup | `src/server/db/index.ts` |
+| postgres | ^3.4.5 | Postgres driver (postgres.js) - the only DB client after cleanup | `src/server/db/index.ts` |
 | zod | ^4.6.7 | Schema validation (env + form schemas) | `src/env.js`, `src/lib/formSchemas.ts` |
 | react-hook-form + @hookform/resolvers | ^7.94.0 / ^7.1.0 | Form state + Zod resolvers | `src/components/auth/register-form.tsx` |
-| ketcher-react / ketcher-core / ketcher-standalone | ^3.21.0 | Chemical structure drawing editor; Indigo runs in-browser (WASM) — no remote structure service. Answers compared server-side via InChIKey | `src/components/sketcher/editor.tsx`, `src/components/question/PracticeCard.tsx`, `src/server/answer-matching.ts` |
+| ketcher-react / ketcher-core / ketcher-standalone | ^3.21.0 | Chemical structure drawing editor; Indigo runs in-browser (WASM) - no remote structure service. Answers compared server-side via InChIKey | `src/components/sketcher/editor.tsx`, `src/components/question/PracticeCard.tsx`, `src/server/answer-matching.ts` |
 | @tiptap/* (react, starter-kit, extension-image, extension-text-align) | ^3.35.3 | Rich-text question authoring | `src/components/text-editor/TextEditor.tsx` |
 | uploadthing / @uploadthing/react | ^7.7.4 / ^7.3.3 | Image upload pipeline for question media | `src/server/uploadthing/core.ts`, `src/components/UploadDropzone.tsx` |
 | resend | ^6.51.2 | Transactional email (verification, password reset, 2FA codes) | `src/lib/mail.ts` |
@@ -35,7 +35,7 @@
 | react-confetti | ^6.4.0 | Success celebration on correct practice answer | `src/components/question/PracticeCard.tsx` |
 | html-react-parser | ^6.1.15 | Renders stored question HTML | `src/components/question/PracticeCard.tsx` |
 
-Note: `cn` (^0.5.2) and `radix-ui` (^1.10.1) exist in `dependencies` — added by the
+Note: `cn` (^0.5.2) and `radix-ui` (^1.10.1) exist in `dependencies` - added by the
 shadcn CLI when generating `sheet`/`skeleton`/`alert`; only those three components
 import from them (see CONCERNS.md).
 
@@ -57,7 +57,7 @@ import from them (see CONCERNS.md).
 
 ```bash
 mise run setup        # install pinned runtimes + bun install (+ mise.local.toml from example)
-mise run dev          # next dev (Turbopack) — http://localhost:3000
+mise run dev          # next dev (Turbopack) - http://localhost:3000
 mise run build        # next build
 mise run start        # next start
 mise run lint         # eslint .
@@ -71,7 +71,7 @@ mise run db-generate  # drizzle-kit generate (needs interactive TTY with kit 0.3
 
 ### 5) Environment and Config
 
-- Config sources: `mise.local.toml` (gitignored — **the single local secrets file**,
+- Config sources: `mise.local.toml` (gitignored - **the single local secrets file**,
   auto-loaded by mise from its `[env]` section; template: `mise.local.toml.example`),
   `mise.toml` (tool pins + tasks). All commands run through mise tasks so the
   variables reach Next.js, Bun, drizzle-kit and Playwright. (Legacy `.env` support

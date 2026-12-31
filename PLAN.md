@@ -1,6 +1,6 @@
 # ChemPuzz Modernization Plan
 
-> Status: draft — Dec 2026. Check off items as we implement.
+> Status: draft - Dec 2026. Check off items as we implement.
 
 ## Current state
 
@@ -45,7 +45,7 @@ URLs (old ones get redirects):
 
 ---
 
-## Phase 0 — Safety net & hygiene ✅
+## Phase 0 - Safety net & hygiene ✅
 
 - [x] Branch `modernization` off current default
 - [x] Add `mise.local.toml` / `mise.*.local.toml` to `.gitignore`; flag the NVIDIA key in
@@ -53,13 +53,13 @@ URLs (old ones get redirects):
 - [x] Baseline check: `bun install`, `bun run build`, `tsc --noEmit` pass
 - [x] Note: no tests exist; we rely on typecheck + build + manual smoke tests
 
-## Phase 1 — Toolchain via mise ✅
+## Phase 1 - Toolchain via mise ✅
 
 - [x] `mise.toml`: `[tools] bun = "1.5"`, `node = "26"` + `[tasks]` for dev/build/lint/typecheck/db:*
 - [x] Sync `.bun-version` (1.5.0) and `.nvmrc` (26); `bun.lockb` → text `bun.lock`
 - [x] `package.json` scripts: `dev` without `--inspect`, `lint`, `typecheck`
 
-## Phase 2 — Dependency upgrades ✅
+## Phase 2 - Dependency upgrades ✅
 
 - [x] Next 16.5.3 (Turbopack) + React 19.3.1 + next-auth 5.0.0-beta.32
 - [x] Tailwind 4.3 + tw-animate-css + OKLCH tokens; shadcn registry refreshed
@@ -68,11 +68,11 @@ URLs (old ones get redirects):
 - [x] Drizzle 0.45 / kit 0.31 (push verified against live Postgres)
 - [x] ESLint 10 flat config, TypeScript 5.9.3, bcryptjs 3, Resend 6, misc
 - [x] Cleanup: pg/@neondatabase/serverless/dotenv/tsx/uuid removed; sonner-only toasts
-- Note: `react-icons` kept — subpath imports (`react-icons/fc|fa`) in auth components
+- Note: `react-icons` kept - subpath imports (`react-icons/fc|fa`) in auth components
 - Note: `drizzle-kit generate` requires an interactive TTY with kit 0.31 (snapshot
   diff prompt); `db:push` is the local workflow and works
 
-## Phase 3 — Refactors ✅
+## Phase 3 - Refactors ✅
 
 - [x] ESLint flat config with typed linting + drizzle rules; legacy config removed
 - [x] Route restructure with permanent redirects for all legacy URLs
@@ -80,7 +80,7 @@ URLs (old ones get redirects):
 - [x] Manage data fetching parallelized (Promise.all; later per-tab pages)
 - [x] proxy.ts public-route matching supports dynamic sub-routes (/practice/:id)
 
-## Phase 4 — UI/UX full redesign ✅
+## Phase 4 - UI/UX full redesign ✅
 
 - [x] Design system: OKLCH light/dark tokens, lab-teal accent, Geist fonts
 - [x] App shell: glass navbar, org switcher with images, theme toggle, mobile sheets
@@ -92,7 +92,7 @@ URLs (old ones get redirects):
 - [x] Auth cards rebranded; UserButton polished; logout nesting fixed
 - [x] System pages: error.tsx, not-found.tsx, loading.tsx skeletons
 
-## Phase 5 — Verification & docs ✅
+## Phase 5 - Verification & docs ✅
 
 - [x] typecheck / lint (0 errors) / production build all green (22 routes)
 - [x] Runtime smoke test via dev server: `/`, `/practice`, `/practice/:id` (seeded
