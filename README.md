@@ -5,7 +5,7 @@ chemistry skills by answering questions - many of them by drawing molecular
 structures in the browser - while universities and labs author and organize the
 question banks behind them.
 
-Check out the [demo video](https://youtu.be/qkFPzPmK9L0) for a three-minute
+Check out the [demo video](https://youtu.be/lDKGOx9cWX0) for a three-minute
 product tour of the platform.
 
 ## Features
